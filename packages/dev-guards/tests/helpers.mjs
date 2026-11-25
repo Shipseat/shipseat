@@ -1,5 +1,5 @@
 // Test helpers: temp project dirs and spawning hook scripts.
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -8,8 +8,14 @@ import { validateLine } from '@shipseat/log';
 
 export const PKG = fileURLToPath(new URL('..', import.meta.url));
 
-export function tempDir(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'dev-guards-test-'));
+/**
+ * A temp project dir. `near: true` puts it inside the package (gitignored out/), on the same drive and tree,
+ * like a real repo that has the package in node_modules; the OS temp dir can sit on another drive (CI Windows).
+ */
+export function tempDir(t, { near = false } = {}) {
+  const base = near ? join(PKG, 'out') : tmpdir();
+  mkdirSync(base, { recursive: true });
+  const dir = mkdtempSync(join(base, 'dev-guards-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }

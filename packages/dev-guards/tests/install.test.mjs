@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isAbsolute } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { planInstall, planUninstall } from '../src/settings.mjs';
 import { spawnCli, tempDir } from './helpers.mjs';
@@ -14,7 +14,7 @@ const read = (root) => JSON.parse(readFileSync(settingsFile(root), 'utf8'));
 const commandsOf = (settings) => Object.values(settings.hooks ?? {}).flatMap((g) => g.flatMap((x) => x.hooks.map((h) => h.command)));
 
 test('install with no --hooks installs nothing and says how to choose', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   const r = install(root);
   assert.equal(r.status, 1);
   assert.match(r.lines.find((l) => l.event === 'install.fail').message, /--hooks/);
@@ -25,7 +25,7 @@ test('install with no --hooks installs nothing and says how to choose', (t) => {
 });
 
 test('install --dry-run prints the exact change and writes nothing', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   const r = install(root, '--hooks', 'guard-git,record-result', '--dry-run');
   assert.equal(r.status, 0);
   assert.equal(existsSync(join(root, '.claude')), false);
@@ -38,7 +38,7 @@ test('install --dry-run prints the exact change and writes nothing', (t) => {
 });
 
 test('install writes only chosen hooks with relative node commands and marker fields', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   assert.equal(install(root, '--hooks', 'guard-git').status, 0);
   const s = read(root);
   assert.deepEqual(Object.keys(s), ['hooks']);
@@ -55,7 +55,7 @@ test('install writes only chosen hooks with relative node commands and marker fi
 });
 
 test('install all three hooks maps to the right events', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   install(root, '--hooks', 'guard-git,guard-push,record-result');
   const s = read(root);
   assert.deepEqual(s.hooks.PreToolUse[0].hooks.map((h) => h._hook), ['guard-git', 'guard-push']);
@@ -63,7 +63,7 @@ test('install all three hooks maps to the right events', (t) => {
 });
 
 test('install twice is a no-op that says so; adding another hook later keeps the first', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   install(root, '--hooks', 'guard-git');
   const before = readFileSync(settingsFile(root), 'utf8');
   const again = install(root, '--hooks', 'guard-git');
@@ -76,7 +76,7 @@ test('install twice is a no-op that says so; adding another hook later keeps the
 });
 
 test('install keeps foreign settings and hooks, never touches settings.local.json', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   mkdirSync(join(root, '.claude'));
   const foreign = { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'node scripts/my-hook.mjs' }] }, { matcher: 'Edit', hooks: [{ type: 'command', command: 'node scripts/edit.mjs' }] }], Stop: [{ hooks: [{ type: 'command', command: 'node s.mjs' }] }] }, permissions: { allow: ['Bash(ls)'] } };
   writeFileSync(settingsFile(root), JSON.stringify(foreign, null, 2));
@@ -95,7 +95,7 @@ test('install keeps foreign settings and hooks, never touches settings.local.jso
 });
 
 test('uninstall removes only its own entries and returns the file to its original content', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   mkdirSync(join(root, '.claude'));
   const original = { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'node scripts/my-hook.mjs' }] }] }, model: 'x' };
   writeFileSync(settingsFile(root), JSON.stringify(original, null, 2) + '\n');
@@ -108,7 +108,7 @@ test('uninstall removes only its own entries and returns the file to its origina
 });
 
 test('uninstall --hooks removes only the named hook; --dry-run changes nothing', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   install(root, '--hooks', 'guard-git,guard-push,record-result');
   const before = readFileSync(settingsFile(root), 'utf8');
   const dry = uninstall(root, '--hooks', 'guard-push', '--dry-run');
@@ -120,7 +120,7 @@ test('uninstall --hooks removes only the named hook; --dry-run changes nothing',
 });
 
 test('uninstall on a repo with no settings file is a no-op and creates nothing', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   const r = uninstall(root);
   assert.equal(r.status, 0);
   assert.equal(existsSync(join(root, '.claude')), false);
@@ -134,7 +134,7 @@ test('a moved hook path is updated in place, not duplicated (simulated)', () => 
 });
 
 test('settings with the wrong shape fail with a named error and are not overwritten', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   mkdirSync(join(root, '.claude'));
   writeFileSync(settingsFile(root), '{ not json');
   const r = install(root, '--hooks', 'guard-git');
@@ -147,11 +147,22 @@ test('settings with the wrong shape fail with a named error and are not overwrit
 });
 
 test('the installed command runs the hook from the repo root (end to end)', (t) => {
-  const root = tempDir(t);
+  const root = tempDir(t, { near: true });
   install(root, '--hooks', 'guard-git');
   const [, ...rest] = commandsOf(read(root))[0].split(' ');
   const rel = rest.join(' ').replace(/^"|"$/g, '');
   const r = spawnSync(process.execPath, [rel], { cwd: root, input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'git reset --hard' } }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: root } });
   assert.equal(r.status, 2);
   assert.match(r.stderr, /guard-git\.block/);
+});
+
+test('a repo reached through a symlink still gets a working hook path', { skip: process.platform === 'win32' && 'POSIX symlink semantics' }, (t) => {
+  const real = tempDir(t, { near: true });
+  const link = join(tempDir(t, { near: true }), 'linked-repo');
+  symlinkSync(real, link, 'dir');
+  install(link, '--hooks', 'guard-git');
+  const [, ...rest] = commandsOf(read(link))[0].split(' ');
+  const rel = rest.join(' ').replace(/^"|"$/g, '');
+  const r = spawnSync(process.execPath, [rel], { cwd: link, input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'git reset --hard' } }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: link } });
+  assert.equal(r.status, 2, r.stderr);
 });

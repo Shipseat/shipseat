@@ -1,5 +1,5 @@
 // The four plugin commands: install, uninstall, mcp-config, check. Each returns an exit code.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from '@shipseat/log';
@@ -48,7 +48,10 @@ function writeJsonFile(file, value) {
 }
 
 function hookCommand(root, name) {
-  const rel = relative(root, join(HOOKS_DIR, `${name}.mjs`)).replaceAll('\\', '/');
+  // POSIX shells resolve `..` from the physical cwd, so a root reached through a symlink (macOS /var -> /private/var)
+  // must be measured from its real path. Windows resolves `..` lexically from the cwd as given, so keep root there.
+  const base = process.platform !== 'win32' && existsSync(root) ? realpathSync(root) : root;
+  const rel = relative(base, join(HOOKS_DIR, `${name}.mjs`)).replaceAll('\\', '/');
   if (isAbsolute(rel)) throw new Error(`hook ${name} lives on a different drive than ${root}; relative path impossible`);
   return `node ${/^[\w./@-]+$/.test(rel) ? rel : `"${rel}"`}`;
 }
