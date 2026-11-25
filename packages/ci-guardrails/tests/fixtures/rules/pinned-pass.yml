@@ -1,0 +1,11 @@
+name: Pass
+on: push
+permissions: read-all
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - uses: ./local-action
+      - uses: docker://registry.example.test/tool@sha256:abababababababababababababababababababababababababababababababab

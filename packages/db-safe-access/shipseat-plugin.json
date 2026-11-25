@@ -1,0 +1,18 @@
+{
+  "protocol": 1,
+  "name": "db-safe-access",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Read-only database access that is safe to hand to an automated agent, with a hand-off workflow where a human runs one line.",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "example": { "entry": "src/main.mjs", "description": "Run the whole hand-off with the in-memory engine in a temp folder" },
+    "run-checks": { "entry": "src/commands/run-checks.mjs", "description": "Validate every query in a checks file, run them, write a results file" },
+    "guard": { "entry": "src/commands/guard.mjs", "description": "Print the guard verdict for one SQL string or file" },
+    "blocking": { "entry": "src/commands/blocking.mjs", "description": "Poll the engine for blocking sessions and print the chains" },
+    "snapshot-schema": { "entry": "src/commands/snapshot-schema.mjs", "description": "Write a deterministic JSON snapshot of the schema" },
+    "diff-schema": { "entry": "src/commands/diff-schema.mjs", "description": "Compare two snapshots; exit 1 when they differ" }
+  },
+  "provides": [],
+  "requires": []
+}

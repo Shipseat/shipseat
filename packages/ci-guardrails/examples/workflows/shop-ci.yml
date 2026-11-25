@@ -1,0 +1,21 @@
+name: Shop CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - name: Run tests
+        run: |
+          npm ci
+          npm test
+        env:
+          SHOP_API_KEY: ${{ secrets.SHOP_API_KEY }}

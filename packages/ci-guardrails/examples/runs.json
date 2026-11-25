@@ -1,0 +1,9 @@
+[
+  { "id": 1, "workflow": "Shop CI", "branch": "feature/cart", "sha": "aaa1", "startedAt": "2030-01-01T10:00:00Z", "status": "in_progress" },
+  { "id": 2, "workflow": "Shop CI", "branch": "feature/cart", "sha": "aaa2", "startedAt": "2030-01-01T10:05:00Z", "status": "queued" },
+  { "id": 3, "workflow": "Shop CI", "branch": "feature/cart", "sha": "aaa3", "startedAt": "2030-01-01T10:10:00Z", "status": "in_progress" },
+  { "id": 4, "workflow": "Shop CI", "branch": "main", "sha": "bbb1", "startedAt": "2030-01-01T09:00:00Z", "status": "in_progress" },
+  { "id": 5, "workflow": "Shop CI", "branch": "main", "sha": "bbb2", "startedAt": "2030-01-01T09:30:00Z", "status": "in_progress" },
+  { "id": 6, "workflow": "Deploy shop", "branch": "feature/cart", "sha": "aaa3", "startedAt": "2030-01-01T10:00:00Z", "status": "in_progress" },
+  { "id": 7, "workflow": "Deploy shop", "branch": "feature/cart", "sha": "aaa3", "startedAt": "2030-01-01T10:20:00Z", "status": "in_progress" }
+]

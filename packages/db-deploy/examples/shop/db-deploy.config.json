@@ -1,0 +1,13 @@
+{
+  "root": "db",
+  "engine": "postgres",
+  "catalogs": ["shop", "audit"],
+  "kindOrder": ["schema", "static-data", "non-prod", "maintenance"],
+  "productionEnvironments": ["prod"],
+  "forbidden": {
+    "schema": ["\\bDROP\\s+TABLE\\b", "\\bTRUNCATE\\b"],
+    "static-data": ["\\bDELETE\\b"]
+  },
+  "ledgerTable": "deploy_ledger",
+  "engineOptions": { "stateFile": ".db-deploy-state.json" }
+}

@@ -1,0 +1,13 @@
+{
+  "maxRows": 100,
+  "timeoutMs": 5000,
+  "checksDir": "checks",
+  "resultsDir": "results",
+  "killSwitchFile": "STOP",
+  "engineOptions": {
+    "blocking": [
+      { "blockerId": "52", "blockedId": "61", "waitMs": 4200, "resource": "table orders" },
+      { "blockerId": "61", "blockedId": "70", "waitMs": 900, "resource": "row orders:7" }
+    ]
+  }
+}

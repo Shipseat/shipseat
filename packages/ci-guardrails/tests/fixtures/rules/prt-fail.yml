@@ -1,0 +1,12 @@
+name: Fail
+on: [push, pull_request_target]
+permissions: read-all
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: gh pr checkout 5

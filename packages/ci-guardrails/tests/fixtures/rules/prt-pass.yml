@@ -1,0 +1,11 @@
+name: Pass
+on:
+  pull_request_target:
+    types: [opened]
+permissions: read-all
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567

@@ -17,6 +17,8 @@ Automation around delivery (claiming work, running checks, reviewing, merging, r
 
 ## Quick start
 
+Run the first two commands from the repository root. `npm install` links the workspace packages, which is why `npx shipseat` works inside `examples/reference`.
+
 ```
 npm install
 npm test
@@ -25,7 +27,17 @@ npx shipseat --pretty run reference walk
 npx shipseat --pretty status
 ```
 
-Needs Node 22 or newer. No build step. Runs on Windows, macOS and Linux.
+Needs Node 22 or newer. No build step. The Node code is written to run on Windows, macOS and Linux, and CI runs on all three (workflow in `.github/workflows/ci.yml`). Docker-based parts are supported on Linux x64 and experimental elsewhere.
+
+Words used above and below:
+
+- Plugin manifest: `shipseat-plugin.json`, the file that names a package, its commands and the ports it provides or needs.
+- Protocol number: the integer `protocol` in a manifest, config or log line; it changes only on a breaking change (see `docs/compatibility.md`).
+- Port: an interface for one kind of provider, such as `notifier` or `workTracker`.
+- Capability: one optional thing a provider says it can do; a provider lists only what it really implements.
+- Conformance suite: shared tests that a provider runs to prove it meets its port.
+
+CLI form: `shipseat run <plugin> <command> [-- args]`. Arguments for the plugin go after `--`.
 
 ## Layout
 
@@ -33,6 +45,11 @@ Needs Node 22 or newer. No build step. Runs on Windows, macOS and Linux.
 |---|---|
 | `packages/log` | The log contract and logger |
 | `packages/hub` | Plugin contract, ports, in-memory providers, conformance, CLI |
+| `packages/db-deploy` | Versioned, journaled SQL deployment with a ledger in the database |
+| `packages/db-safe-access` | Guarded read-only database queries and a human hand-off workflow |
+| `packages/ci-guardrails` | Rules that lint CI workflow files, and a branch watcher |
+| `packages/observability-stack` | Docker Compose logging stack (Loki, Grafana, oauth2-proxy) and a log shipper |
+| `packages/dev-guards` | Claude Code hooks that block risky git commands and pushes after repeated failures, plus shared MCP config |
 | `examples/reference` | End-to-end walk with in-memory providers |
 | `templates/package` | Template for a new package (`node scripts/new-package.mjs <name> "<description>"`) |
 | `docs/` | Compatibility policy and design notes |

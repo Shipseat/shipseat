@@ -1,0 +1,18 @@
+{
+  "protocol": 1,
+  "name": "observability-stack",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Log viewing stack for the Shipseat log contract: Loki, Grafana and an oauth2-proxy sign-in gateway, plus a Node log shipper. Linux x64 supported; macOS ARM and Windows experimental (Docker needed for the stack, the shipper is plain Node).",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "init": { "entry": "src/commands/init.mjs", "description": "Write observability.config.json and .env.example (never overwrites)" },
+    "render": { "entry": "src/commands/render.mjs", "description": "Generate compose, Loki, Grafana provisioning and the dashboard" },
+    "up": { "entry": "src/commands/up.mjs", "description": "Render, then docker compose up -d --wait (--dry-run prints the arguments)" },
+    "down": { "entry": "src/commands/down.mjs", "description": "docker compose down (--dry-run prints the arguments)" },
+    "ship": { "entry": "src/commands/ship.mjs", "description": "Ship *.jsonl logs to Loki (--once to run a single pass)" },
+    "smoke": { "entry": "src/commands/smoke.mjs", "description": "Push a marker line through the shipper and query it back from Loki" }
+  },
+  "provides": [],
+  "requires": []
+}

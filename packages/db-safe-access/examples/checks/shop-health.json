@@ -1,0 +1,9 @@
+{
+  "name": "shop-health",
+  "purpose": "Count open orders and sample a few rows, to see whether the order backlog is growing.",
+  "queries": [
+    { "id": "open-orders", "sql": "SELECT count(*) FROM orders WHERE status = 'open'" },
+    { "id": "customer-count", "sql": "SELECT count(*) FROM customers" },
+    { "id": "sample-orders", "sql": "SELECT id, status, qty FROM orders", "maxRows": 3 }
+  ]
+}

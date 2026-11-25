@@ -1,0 +1,17 @@
+{
+  "protocol": 1,
+  "name": "db-deploy",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Versioned, journaled database deployment: plain SQL files in, a ledger in the database, nothing silently re-run.",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "plan": { "entry": "src/bin/plan.mjs", "description": "List exactly what apply would do; changes nothing" },
+    "apply": { "entry": "src/bin/apply.mjs", "description": "Apply pending files in order, one transaction per file" },
+    "verify": { "entry": "src/bin/verify.mjs", "description": "Compare ledger and files; fail on any difference" },
+    "check": { "entry": "src/bin/check.mjs", "description": "CI check of the files only: names, numbering, headers, forbidden statements" },
+    "example": { "entry": "src/main.mjs", "description": "Run the bundled shop example against the in-memory engine" }
+  },
+  "provides": [],
+  "requires": []
+}

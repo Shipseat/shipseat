@@ -1,0 +1,9 @@
+name: Deploy shop
+on: push
+permissions: read-all
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo a

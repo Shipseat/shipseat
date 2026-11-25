@@ -1,0 +1,6 @@
+{
+  "monitors": [
+    { "id": "shop-storefront", "kind": "http", "url": "https://shop.example.test/health", "expectStatus": 200, "intervalSeconds": 60, "timeoutMs": 5000, "owner": "storefront-oncall", "runbook": "docs/runbooks/storefront.md" },
+    { "id": "nightly-order-export", "kind": "heartbeat", "intervalSeconds": 86400, "owner": "data-team", "runbook": "https://wiki.example.test/runbooks/order-export" }
+  ]
+}

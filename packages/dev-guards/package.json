@@ -1,0 +1,11 @@
+{
+  "name": "@shipseat/dev-guards",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Opt-in safety hooks and shared tool configuration for AI-assisted development in a repo.",
+  "exports": { ".": "./src/main.mjs" },
+  "dependencies": { "@shipseat/log": "0.1.0" },
+  "devDependencies": { "@shipseat/hub": "0.1.0" },
+  "engines": { "node": ">=22" }
+}

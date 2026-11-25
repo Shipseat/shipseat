@@ -1,0 +1,21 @@
+{
+  "protocol": 1,
+  "name": "ci-guardrails",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Provider-neutral CI guardrails: workflow checks, default-branch alarm, superseded-run cancel, monitor registry",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "example": { "entry": "src/main.mjs", "description": "Run every guardrail once against the bundled example data" },
+    "check-workflows": { "entry": "src/cmd/check-workflows.mjs", "description": "Check workflow files in a directory against the rules" },
+    "branch-watch": { "entry": "src/cmd/branch-watch.mjs", "description": "Alarm when the default branch goes red, close the alert when it recovers" },
+    "plan-cancel": { "entry": "src/cmd/plan-cancel.mjs", "description": "Print superseded runs; cancel them only with --execute" },
+    "monitors": { "entry": "src/cmd/monitors.mjs", "description": "validate, list or probe the monitor registry" }
+  },
+  "provides": [],
+  "requires": [
+    { "port": "workTracker", "capabilities": ["comments"] },
+    { "port": "notifier" },
+    { "port": "statusStore" }
+  ]
+}

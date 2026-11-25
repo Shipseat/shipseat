@@ -1,0 +1,9 @@
+{
+  "defaultBranch": "main",
+  "protectedBranches": ["release"],
+  "rules": {
+    "concurrency-required": { "workflowPatterns": ["Deploy*"] }
+  },
+  "neverCancel": ["Deploy shop"],
+  "alert": { "label": "ci-red", "channel": "shop-alerts" }
+}

@@ -1,0 +1,14 @@
+# Operations: ci-guardrails
+
+- **Resources:** Idle: none, nothing runs in the background. Each command is a short-lived Node process: tens of MB of memory, well under a second of CPU for hundreds of workflow files. `monitors probe` holds one open request per http monitor until it answers or times out.
+- **Cost:** No compute of its own. `branch-watch` makes a few port calls per run (one `statusStore.get`, up to four `listItems`, and only on a state change a create or update, a comment, a notification and a `put`). Run it every few minutes and the cost is your provider's API quota, not money. `plan-cancel --execute` makes one `cancelRun` call per superseded run.
+- **Logs:** One JSON line per event on stdout, and to `<SHIPSEAT_LOG_DIR>/ci-guardrails.jsonl` when that variable is set (the hub CLI sets it). A scheduled `branch-watch` every 5 minutes writes about 6 lines per run, roughly 2 MB a day; `check-workflows` writes one line per violation plus a summary. Retention is the log directory's policy. Logs contain monitor ids, owner roles, runbook paths, run ids and shas, never URLs with credentials (they fail validation) and never secrets.
+- **Backup and restore:** The only state is the status-store document at `stateKey` (`status`, `failures`, `successes`, `lastKey`) and the alert item in your tracker. Both live in your providers and follow their backups. If the document is lost, the next failing observation re-alarms and finds the existing labelled item by label, so nothing is duplicated; if it was red, the next success closes the item. The monitor registry and heartbeat file are plain files: keep the registry in version control.
+- **Failure modes:**
+  - Status source down: `branch-watch` fails with the error, exit 1, state unchanged. Rerun later.
+  - Tracker or notifier down: the action fails, the state is not saved, and the next run repeats the action. Item creation is guarded by the label lookup, so a retry never duplicates the item. A notification can repeat after a partial failure.
+  - Status store conflict (two watchers at once): the second `put` fails with `conflict`; the next run re-reads and continues. Run one watcher per default branch.
+  - Unparsed workflow file: reported as an `unparsed` violation (error by default). The file is not checked until the construct is removed or the rule is set to `warn`.
+  - `plan-cancel --execute`: a failed cancel is logged with the run id, the others still run, exit code 1.
+  - `monitors probe`: an unreachable target, wrong status, timeout, or redirect to another host is a `probe.fail` for that monitor only; other monitors still run. A missing heartbeat file counts every heartbeat monitor as never seen.
+- **Platforms:** Pure Node 22, tested on Linux, macOS and Windows. No Docker, no shell, no native modules. Paths use `node:path`; programs are never spawned.

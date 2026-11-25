@@ -1,0 +1,10 @@
+{
+  "name": "@shipseat/observability-stack",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Log viewing stack (Loki, Grafana, oauth2-proxy) and shipper for the Shipseat log contract. Linux x64 supported; macOS ARM and Windows experimental.",
+  "exports": { ".": "./src/main.mjs" },
+  "dependencies": { "@shipseat/log": "0.1.0" },
+  "engines": { "node": ">=22" }
+}

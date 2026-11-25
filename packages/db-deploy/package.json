@@ -1,0 +1,14 @@
+{
+  "name": "@shipseat/db-deploy",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Versioned, journaled database deployment",
+  "exports": {
+    ".": "./src/main.mjs",
+    "./conformance": "./src/engine-conformance.mjs",
+    "./memory-engine": "./src/engines/memory.mjs"
+  },
+  "dependencies": { "@shipseat/log": "0.1.0" },
+  "engines": { "node": ">=22" }
+}

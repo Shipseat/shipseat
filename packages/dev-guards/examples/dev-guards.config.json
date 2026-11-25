@@ -1,0 +1,12 @@
+{
+  "protectedBranches": ["main", "release"],
+  "blockForcePush": "protected",
+  "rules": { "rebase-protected": true },
+  "testCommandPatterns": ["^npm\\s+(run\\s+)?test\\b", "^node\\s+--test\\b", "^make\\s+check$"],
+  "maxFailuresBeforePushBlock": 3,
+  "pushExemptBranches": ["wip/scratch"],
+  "stateDir": ".dev-guards",
+  "mcpServers": [
+    { "name": "shop-db", "command": "npx", "args": ["-y", "shop-db-mcp", "--readonly"], "env": ["SHOP_DB_URL"] }
+  ]
+}

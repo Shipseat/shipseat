@@ -1,0 +1,8 @@
+{
+  "name": "bad-example",
+  "purpose": "Shows that one refused query stops the whole run before anything executes.",
+  "queries": [
+    { "id": "fine", "sql": "SELECT count(*) FROM orders" },
+    { "id": "not-fine", "sql": "SELECT * FROM orders; DROP TABLE orders" }
+  ]
+}

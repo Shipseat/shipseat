@@ -1,0 +1,16 @@
+{
+  "protocol": 1,
+  "name": "dev-guards",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Opt-in safety hooks and shared tool configuration for AI-assisted development in a repo.",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "install": { "entry": "install.mjs", "description": "Add chosen hooks to .claude/settings.json (--hooks, --dry-run)" },
+    "uninstall": { "entry": "src/cli/uninstall.mjs", "description": "Remove only the hook entries dev-guards added" },
+    "mcp-config": { "entry": "src/cli/mcp-config.mjs", "description": "Generate or merge .mcp.json from the configured server list (--dry-run)" },
+    "check": { "entry": "src/cli/check.mjs", "description": "Print the guard-git verdict for a command" }
+  },
+  "provides": [],
+  "requires": []
+}

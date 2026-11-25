@@ -1,0 +1,12 @@
+name: Fail
+on: push
+permissions: read-all
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: acme/tool
+      - uses: acme/tool@main
+      - uses: docker://registry.example.test/tool:1.0

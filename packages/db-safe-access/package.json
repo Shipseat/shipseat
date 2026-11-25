@@ -1,0 +1,14 @@
+{
+  "name": "@shipseat/db-safe-access",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Read-only database access that is safe to hand to an automated agent, with a hand-off workflow where a human runs one line.",
+  "exports": {
+    ".": "./src/main.mjs",
+    "./conformance": "./src/conformance.mjs",
+    "./engines/memory": "./src/engines/memory.mjs"
+  },
+  "dependencies": { "@shipseat/log": "0.1.0" },
+  "engines": { "node": ">=22" }
+}
