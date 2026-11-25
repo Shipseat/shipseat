@@ -1,0 +1,16 @@
+{
+  "name": "@shipseat/hub",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Plugin contract, provider ports, and the shipseat CLI.",
+  "bin": { "shipseat": "./bin/shipseat.mjs" },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./cli": "./src/cli.mjs",
+    "./conformance": "./src/conformance.mjs",
+    "./memory": "./src/memory/index.mjs"
+  },
+  "dependencies": { "@shipseat/log": "0.1.0" },
+  "engines": { "node": ">=22" }
+}

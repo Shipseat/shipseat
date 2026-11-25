@@ -1,0 +1,9 @@
+{
+  "name": "@shipseat/log",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Shared JSON-lines log contract for the Shipseat family.",
+  "exports": { ".": "./src/index.mjs", "./guard": "./src/guard.mjs" },
+  "engines": { "node": ">=22" }
+}

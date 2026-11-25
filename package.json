@@ -1,0 +1,9 @@
+{
+  "name": "shipseat",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "workspaces": ["packages/*"],
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test \"packages/*/tests/**/*.test.mjs\" \"examples/*/tests/**/*.test.mjs\"" }
+}

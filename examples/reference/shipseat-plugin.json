@@ -1,0 +1,17 @@
+{
+  "protocol": 1,
+  "name": "reference",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "End-to-end walk: work item to claimed, branch, change, review bound to a commit, merge, notification. In-memory providers.",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "walk": { "entry": "src/walk.mjs", "description": "Run the full walk with in-memory providers" }
+  },
+  "requires": [
+    { "port": "workTracker", "capabilities": ["atomic-claim"] },
+    { "port": "sourceControl" },
+    { "port": "changeReview", "capabilities": ["merge"] },
+    { "port": "notifier" }
+  ]
+}
