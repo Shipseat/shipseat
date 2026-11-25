@@ -37,7 +37,11 @@ Words used above and below:
 - Capability: one optional thing a provider says it can do; a provider lists only what it really implements.
 - Conformance suite: shared tests that a provider runs to prove it meets its port.
 
-CLI form: `shipseat run <plugin> <command> [-- args]`. Arguments for the plugin go after `--`. The plugin runs with a reduced environment: only basic system variables (`PATH`, `HOME`, temp dirs, `LANG`, `TZ`, `NODE_OPTIONS`) and the `SHIPSEAT_*` run variables reach it. To pass another variable, set it with the `SHIPSEAT_PASS_` prefix: `SHIPSEAT_PASS_DB_SAFE_ACCESS_KILL=1` arrives in the plugin as `DB_SAFE_ACCESS_KILL=1`.
+CLI form: `shipseat run <plugin> <command> [-- args]`. Arguments for the plugin go after `--`.
+
+- Config: `shipseat` reads `shipseat.config.json` from the current folder, or the file given with `--config`. The repository root has one that lists every package under `packages/`, so `npx shipseat run <package> <command>` works from the root after `npm install`. From another folder, run `node <path-to-shipseat>/packages/hub/bin/shipseat.mjs --config <path-to-shipseat>/shipseat.config.json run ...`, or write your own `shipseat.config.json` there.
+- Folder: the plugin runs in the folder you started `shipseat` from. Relative paths in its arguments, and the package's own config file lookup, mean the same as when you run the package with `node`.
+- Environment: the plugin gets only basic system variables (`PATH`, `HOME`, temp dirs, `LANG`, `TZ`, `NODE_OPTIONS`), the `SHIPSEAT_*` run variables, and the variables it asks for. A package asks in its manifest (`"env": ["DB_SAFE_ACCESS_KILL"]`); you add names your own config chooses (tokens, engine credentials, `worker.env`) in `shipseat.config.json` under `"env": { "<plugin>": ["NAME", ...] }`. `SHIPSEAT_PASS_<NAME>=value` also arrives as `<NAME>=value`. Other variables, such as ambient cloud credentials, never reach a plugin. The plugin sees the list of allowed names in `SHIPSEAT_ENV`, so a package can refuse to run when a variable it depends on could not have reached it.
 
 ## Layout
 

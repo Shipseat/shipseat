@@ -1,0 +1,7 @@
+{
+  "protocol": 1,
+  "org": "example-org",
+  "repo": "shipseat",
+  "logDir": "logs",
+  "plugins": ["packages"]
+}

@@ -18,5 +18,6 @@
     { "port": "compute" },
     { "port": "statusStore" },
     { "port": "notifier" }
-  ]
+  ],
+  "env": ["RUNNER_POOL_STATE"]
 }

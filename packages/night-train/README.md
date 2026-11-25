@@ -32,16 +32,18 @@ Bounds: one unit per run, three attempts per item, a time window, a quota ceilin
 - Node 22 or newer.
 - Run `npm install` once at the repository root.
 - Commands are shown as `node src/cmd/<name>.mjs ...`, run from the package directory, `packages/night-train`.
-- `shipseat run night-train <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so relative paths such as `examples/providers.mjs` resolve there.
+- `shipseat run night-train <command> -- <args>` runs the same commands, in the folder you start it from, so relative paths mean the same as with `node`. After the root `npm install`, `npx shipseat` works anywhere inside the repository: it uses the nearest `shipseat.config.json`, which is the one at the repository root unless you add your own (see the root `README.md`).
 - Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run night-train example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
 - `node install.mjs` writes `night-train.config.json` into the current directory, only if it is missing. Its own run of the example uses a temporary directory.
 - Terms. A *change* is a pull request or merge request. A *work item* is one entry in your tracker. A *port* is a named interface from `@shipseat/hub` (for example `workTracker`) that your provider implements. *Work states* are `open`, `claimed`, `blocked`, `needs-human` and `delivered`. `needs-human` means a person must look at the item before anything else happens to it.
 
 ### Install and run the example
 
+Run from the repository root, or from any folder where you want the starter config, with the path to this package: `install.mjs` writes into the current folder.
+
 ```
-node install.mjs --dry-run   # lists every change it would make
-node install.mjs             # writes a starter config if none exists, runs the example
+node packages/night-train/install.mjs --dry-run   # lists every change it would make
+node packages/night-train/install.mjs             # writes a starter config if none exists, runs the example
 ```
 
 The installer writes `worker.command` empty. Set it before a real run. The installed config also keeps the default window, 22:00 to 06:00 UTC. Outside that window `run` skips: it exits 0 and writes the reason (`night-train.gate`) to the log. To see why a run skipped, use `plan`; it names the gate that blocks.

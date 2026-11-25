@@ -6,8 +6,25 @@ import { createLogger } from '@shipseat/log';
 import { loadConfig, discoverPlugins, readStatus } from './runtime.mjs';
 import { PORTS, SUPPORTED_PROTOCOLS, resolveProviders } from './contract.mjs';
 
-// Plugins get a small, fixed environment. Anything else (tokens, cloud credentials) must be passed explicitly.
+// Plugins get a small, fixed environment plus the variables they ask for. Ambient tokens and cloud
+// credentials never reach a plugin unless its manifest or the org config names them.
 const SAFE_ENV = ['PATH', 'Path', 'PATHEXT', 'SystemRoot', 'SYSTEMROOT', 'HOME', 'USERPROFILE', 'TMPDIR', 'TEMP', 'TMP', 'LANG', 'TZ', 'NODE_OPTIONS'];
+const PASS_PREFIX = 'SHIPSEAT_PASS_';
+
+/**
+ * The environment for one plugin run: SAFE_ENV, the names in the manifest `env` and in the org
+ * config `env[plugin]` (copied when the caller has them set), and `SHIPSEAT_PASS_<NAME>` as `<NAME>`.
+ * SHIPSEAT_ENV lists every name a plugin was allowed to receive, set or not, so a plugin can refuse
+ * to run when a variable it depends on (a kill switch) could not have reached it.
+ */
+export function pluginEnv(env, manifest, config) {
+  const allowed = new Set([...(manifest.env ?? []), ...(config.env?.[manifest.name] ?? [])]);
+  const out = {};
+  for (const k of [...SAFE_ENV, ...allowed]) if (env[k] !== undefined) out[k] = env[k];
+  for (const [k, v] of Object.entries(env)) if (k.startsWith(PASS_PREFIX) && k.length > PASS_PREFIX.length) { out[k.slice(PASS_PREFIX.length)] = v; allowed.add(k.slice(PASS_PREFIX.length)); }
+  out.SHIPSEAT_ENV = [...allowed].sort().join(',');
+  return out;
+}
 
 /** Resolve a command entry to a real file that is inside the plugin directory (follows symlinks). */
 export function resolveEntry(pluginDir, entry) {
@@ -32,7 +49,7 @@ function parse(argv) {
   return { flags, cmd: rest[0], args: rest.slice(1) };
 }
 
-export async function main(argv, { stream = process.stdout, env = process.env } = {}) {
+export async function main(argv, { stream = process.stdout, env = process.env, cwd = process.cwd() } = {}) {
   const { flags, cmd, args } = parse(argv);
   const fmt = flags.pretty ? 'pretty' : 'json';
   const bootLog = createLogger({ repo: 'shipseat', component: 'cli', stream, format: fmt });
@@ -43,7 +60,7 @@ export async function main(argv, { stream = process.stdout, env = process.env } 
   }
 
   let config;
-  try { config = loadConfig(flags.config); } catch (err) {
+  try { config = loadConfig(flags.config, cwd); } catch (err) {
     bootLog.error('config.invalid', err.message);
     return 1;
   }
@@ -100,8 +117,9 @@ export async function main(argv, { stream = process.stdout, env = process.env } 
   try {
     await runLog.action('run', () => new Promise((resolve, reject) => {
       const child = spawn(process.execPath, [resolveEntry(plugin.dir, command.entry), ...extra], {
-        cwd: plugin.dir, stdio: ['ignore', 'inherit', 'inherit'],
-        env: { ...Object.fromEntries(SAFE_ENV.filter((k) => env[k] !== undefined).map((k) => [k, env[k]])), ...Object.fromEntries(Object.entries(env).filter(([k]) => k.startsWith('SHIPSEAT_PASS_')).map(([k, v]) => [k.slice(14), v])), SHIPSEAT_RUN_ID: runLog.runId, SHIPSEAT_CONFIG: config.file, SHIPSEAT_REPO: config.repo, SHIPSEAT_LOG_DIR: config.logDir },
+        // The caller's folder, so relative paths in plugin arguments and plugin config lookups mean what the caller typed.
+        cwd, stdio: ['ignore', 'inherit', 'inherit'],
+        env: { ...pluginEnv(env, plugin.manifest, config), SHIPSEAT_RUN_ID: runLog.runId, SHIPSEAT_CONFIG: config.file, SHIPSEAT_REPO: config.repo, SHIPSEAT_LOG_DIR: config.logDir },
       });
       child.on('error', reject);
       child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`exit code ${code}`))));

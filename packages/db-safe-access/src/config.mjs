@@ -69,5 +69,10 @@ export function loadConfig(file, cwd = process.cwd()) {
 export function killSwitchReason(policy, env = process.env) {
   if (policy.killSwitchFile && existsSync(policy.killSwitchFile)) return `kill switch file exists: ${policy.killSwitchFile}`;
   if (policy.killSwitchEnv && env[policy.killSwitchEnv] === '1') return `kill switch env ${policy.killSwitchEnv}=1`;
+  // Under `shipseat run`, SHIPSEAT_ENV lists the variables the hub let through. If the kill switch
+  // variable is not among them, the caller's setting could not reach us: refuse rather than fail open.
+  if (policy.killSwitchEnv && env.SHIPSEAT_ENV !== undefined && !env.SHIPSEAT_ENV.split(',').includes(policy.killSwitchEnv)) {
+    return `kill switch env ${policy.killSwitchEnv} is not passed by shipseat run; add it to "env" for db-safe-access in shipseat.config.json`;
+  }
   return null;
 }

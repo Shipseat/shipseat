@@ -32,16 +32,18 @@ Each reviewer's provider receives: the prompt text (from [`prompts/review.md`](p
 - Node 22 or newer.
 - Run `npm install` once at the repository root.
 - Commands are shown as `node src/cmd/<name>.mjs ...`, run from the package directory, `packages/review-panel`.
-- `shipseat run review-panel <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so relative paths such as `examples/providers.mjs` resolve there.
+- `shipseat run review-panel <command> -- <args>` runs the same commands, in the folder you start it from, so relative paths mean the same as with `node`. After the root `npm install`, `npx shipseat` works anywhere inside the repository: it uses the nearest `shipseat.config.json`, which is the one at the repository root unless you add your own (see the root `README.md`).
 - Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run review-panel example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
 - `node install.mjs` writes `review-panel.config.json` into the current directory, only if it is missing. Its own run of the example uses in-memory providers.
 - Terms. A *change* is a pull request or merge request. The *head sha* is the id of the newest commit on the change; a review is tied to the head sha it was made on. A *port* is a named interface from `@shipseat/hub` (for example `llm`) that your provider implements. A *reviewer* is one model, reached through an `llm` provider. `needs-human` is a decision meaning the panel will not decide and a person must look.
 
 ### Install and run the example
 
+Run from the repository root, or from any folder where you want the starter config, with the path to this package: `install.mjs` writes into the current folder.
+
 ```
-node install.mjs --dry-run   # lists every change it would make
-node install.mjs
+node packages/review-panel/install.mjs --dry-run   # lists every change it would make
+node packages/review-panel/install.mjs
 ```
 
 `install.mjs` writes a starter `review-panel.config.json` in the current directory if none exists, then runs the bundled example. The starter config names the example providers `alpha` and `beta`; replace them with your own (see below).

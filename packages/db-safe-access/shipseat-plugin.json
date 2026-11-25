@@ -14,5 +14,6 @@
     "diff-schema": { "entry": "src/commands/diff-schema.mjs", "description": "Compare two snapshots; exit 1 when they differ" }
   },
   "provides": [],
-  "requires": []
+  "requires": [],
+  "env": ["DB_SAFE_ACCESS_KILL"]
 }
