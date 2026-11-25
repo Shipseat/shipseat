@@ -30,4 +30,4 @@ It does not spawn programs, open network connections by itself, or send data any
 
 ## Reporting
 
-Report a vulnerability privately to the repository maintainers rather than in a public issue.
+Report a vulnerability privately, as described in [`SECURITY.md`](../../SECURITY.md), rather than in a public issue.

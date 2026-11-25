@@ -161,3 +161,8 @@ Runs under `shipseat run ci-guardrails example`. `branch-watch` needs the `workT
 ## Upgrade and uninstall
 
 `install.mjs` writes at most one file, `ci-guardrails.config.json` in the current directory, and never overwrites it. Uninstall: delete that file. State lives only in your `statusStore` (key `stateKey`) and your tracker (items with the alert label); remove them if you want a clean slate. Upgrading needs no migration: the state is a small JSON document and unknown fields are ignored.
+
+## More
+
+- [`docs/operations.md`](docs/operations.md)
+- [`SECURITY-MODEL.md`](SECURITY-MODEL.md)

@@ -29,7 +29,7 @@ You never get database credentials. You never connect to the database. You never
 3. Tell the human to review the file and run exactly one line:
 
    ```
-   run-checks checks/order-backlog.json
+   shipseat run db-safe-access run-checks -- checks/order-backlog.json
    ```
 
    Do not run it yourself, even if you can.

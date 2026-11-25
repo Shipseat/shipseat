@@ -117,3 +117,8 @@ Uses only `@shipseat/log` (the contract and `validateLine`). Produces and consum
 
 - Upgrade: change the pinned tags in the config, run `render` (only changed files are rewritten), then `up`.
 - Uninstall: `down`, then `docker volume rm shipseat-observability_loki-data shipseat-observability_grafana-data` if you also want the data gone, and delete `outDir`, the state file, `observability.config.json`, `.env.example` and your `.env`.
+
+## More
+
+- [`docs/operations.md`](docs/operations.md)
+- [`SECURITY-MODEL.md`](SECURITY-MODEL.md)

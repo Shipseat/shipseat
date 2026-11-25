@@ -12,7 +12,7 @@
   - State store outage: `apply` fails before any action. Nothing is changed.
   - Demand source returns bad data: the run fails and names the field. Nothing is changed.
   - Spend cap reached: growth is dropped, one warning and one notification per UTC day. Raise the cap or wait for the next day.
-  - Crash loop: replacements stop at `maxReplacementsPerHour` and the plan says `replacement-cap`. An unhealthy runner left in place counts toward `minRunners`, so the minimum does not hide the loop by adding more machines. Fix the image, then delete the stop file or wait for the hour to pass.
+  - Crash loop: replacements stop at `maxReplacementsPerHour` and the plan says `replacement-cap`. An unhealthy runner left in place counts toward `minRunners`, so the minimum does not hide the loop by adding more machines. Fix the image, then wait for the hour to pass (the replacement cap does not create the stop file).
   - Kill switch: create the file named by `stopFile`. Every `apply` and `drain` logs `runner-pool.stopped` and does nothing. Delete the file to resume.
 - **Platforms:** Node code only, tested on Linux, macOS and Windows. No Docker. The real provider you plug in has its own platform notes.
 - **Scheduling:** two overlapping runs are safe (the loser stops as stale), but schedule runs a minute or more apart to keep logs readable.

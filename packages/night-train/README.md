@@ -4,7 +4,7 @@ An unattended work loop: claim one item from the tracker, run a configured worke
 
 > Status: `reference`. Node code, tested on Windows, macOS and Linux.
 
-**Warning: this runs code on your machine, unattended.** What the worker can read, write, install or delete is your responsibility. Run it in a disposable checkout or a container, with credentials that can only do what the job needs. See `SECURITY-MODEL.md`.
+**Warning: this runs code on your machine, unattended.** What the worker can read, write, install or delete is your responsibility. Run it in a disposable checkout or a container, with credentials that can only do what the job needs. See [`SECURITY-MODEL.md`](SECURITY-MODEL.md).
 
 ## The problem
 
@@ -157,3 +157,7 @@ The package does not schedule itself. Start `run --execute` from whatever schedu
 ## Upgrade and uninstall
 
 `install.mjs` writes only `night-train.config.json` in the current directory, and only if it is missing. A run creates the lock file and removes it at the end. To uninstall, delete the config, `.night-train/` and the package directory. Work branches and changes already delivered stay where they are; close or delete them in your source host.
+
+## More
+
+- [`docs/operations.md`](docs/operations.md)

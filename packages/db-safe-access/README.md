@@ -4,7 +4,7 @@ Read-only database access for an automated agent (guarded, and meant to be backe
 
 > Status: `reference`. Tested on Linux, macOS and Windows (Node 22+). No database driver is included; you plug in an engine.
 
-Limits, up front: the guard is a keyword and structure check. It reduces risk but does not make every query safe. A function it does not know can still have side effects and get past it. Database permissions are the real boundary: give this package a read-only database user (see "Read-only database user" and `SECURITY-MODEL.md`).
+Limits, up front: the guard is a keyword and structure check. It reduces risk but does not make every query safe. A function it does not know can still have side effects and get past it. Database permissions are the real boundary: give this package a read-only database user (see "Read-only database user" and [`SECURITY-MODEL.md`](SECURITY-MODEL.md)).
 
 ## The problem
 
@@ -16,7 +16,7 @@ Agents and developers need facts from a live database (counts, "does this column
 - **Hands off safely.** The agent writes a checks file. A human reviews it and runs one command. Every query is validated before any runs. Results land in a file the agent reads. The agent never holds credentials and never runs the command.
 - **Utilities.** Poll for blocking sessions and print chains; write a deterministic schema snapshot; diff two snapshots.
 
-The guard is defence in depth. It is not a replacement for database permissions: see "Read-only database user" below and `SECURITY-MODEL.md`.
+The guard is defence in depth. It is not a replacement for database permissions: see "Read-only database user" below and [`SECURITY-MODEL.md`](SECURITY-MODEL.md).
 
 ## Quick start
 
@@ -49,12 +49,12 @@ shipseat run db-safe-access example
 shipseat run db-safe-access run-checks -- checks/shop-health.json --config db-safe-access.config.json
 ```
 
-The agent's side is described in `skill/SKILL.md`. Give that file to the agent as a skill or paste it into its instructions.
+The agent's side is described in [`skill/SKILL.md`](skill/SKILL.md). Give that file to the agent as a skill or paste it into its instructions.
 
 ### The hand-off, step by step
 
 1. The agent writes `checks/<name>.json`: `{ "name", "purpose", "queries": [{ "id", "sql", "maxRows"? }] }`.
-2. A human reads it (the `purpose` says why) and runs `run-checks checks/<name>.json`.
+2. A human reads it (the `purpose` says why) and runs `shipseat run db-safe-access run-checks -- checks/<name>.json`.
 3. The command validates every query with the guard first. One bad query refuses the whole file and nothing runs. Otherwise the queries run one at a time and `results/<name>.<timestamp>.json` is written: rows, truncation, timings. No credentials, no SQL text (only its hash).
 4. The agent reads the results file.
 
@@ -103,7 +103,7 @@ defineReadEngineConformance('my-engine', () => createEngine(config), { rowsSql: 
 | `queueTimeoutMs` | `5000` | How long a caller waits for a free slot before failing |
 | `denyKeywords` | `[]` | Words to refuse in addition to the built-in list (`DEFAULT_DENY_KEYWORDS`). Entries with spaces are word sequences, entries ending in `*` are prefixes. The built-ins cannot be removed |
 | `killSwitchFile` | `db-safe-access.kill` | If this file exists, every query is refused |
-| `killSwitchEnv` | `DB_SAFE_ACCESS_KILL` | If this environment variable is `1`, every query is refused |
+| `killSwitchEnv` | `DB_SAFE_ACCESS_KILL` | If this environment variable is `1`, every query is refused. Under `shipseat run`, set it as `SHIPSEAT_PASS_DB_SAFE_ACCESS_KILL=1`: the hub does not pass other variables through |
 | `logSql` | `false` | Put the SQL text in audit lines (otherwise only its sha256) |
 | `checksDir` | `checks` | Where a bare checks name is looked up |
 | `resultsDir` | `results` | Where results files and the default snapshot are written |
@@ -135,7 +135,7 @@ How each dialect names these things differs (roles and grants in PostgreSQL and 
 
 ## How it fits
 
-Runs under `shipseat run db-safe-access <command>`. It provides and requires no ports. Logs follow the Shipseat log contract. See `docs/operations.md` and `SECURITY-MODEL.md`.
+Runs under `shipseat run db-safe-access <command>`. It provides and requires no ports. Logs follow the Shipseat log contract. See [`docs/operations.md`](docs/operations.md) and [`SECURITY-MODEL.md`](SECURITY-MODEL.md).
 
 ## Upgrade and uninstall
 

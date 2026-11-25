@@ -139,7 +139,7 @@ Auto-merge is off by default because a merge cannot be asked to wait. With it on
 
 ## How it fits
 
-Runs under `shipseat run pr-autopilot <command>`. Needs `changeReview`, `notifier` and `statusStore`; `workTracker` is optional. Logs follow the Shipseat log contract, one `autopilot.*` event per decision and action, each with the change id and head sha. See `SECURITY-MODEL.md` and `docs/operations.md`.
+Runs under `shipseat run pr-autopilot <command>`. Needs `changeReview`, `notifier` and `statusStore`; `workTracker` is optional. Logs follow the Shipseat log contract, one `autopilot.*` event per decision and action, each with the change id and head sha. See [`SECURITY-MODEL.md`](SECURITY-MODEL.md) and [`docs/operations.md`](docs/operations.md).
 
 ## Upgrade and uninstall
 
