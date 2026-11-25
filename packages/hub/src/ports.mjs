@@ -8,12 +8,12 @@ export const PORT_SPECS = {
   workTracker: {
     stability: 'stable',
     methods: ['listItems', 'getItem', 'createItem', 'updateItem', 'addComment'],
-    capabilities: { 'atomic-claim': ['claim', 'release'], labels: [], comments: [] },
+    capabilities: { 'atomic-claim': ['claim', 'release'], labels: ['addLabels', 'removeLabels'], comments: [] },
   },
   // Branches, commits, diffs. Knows nothing about reviews.
   sourceControl: {
     stability: 'stable',
-    methods: ['getRef', 'createBranch', 'commitFiles', 'diff'],
+    methods: ['getRef', 'createBranch', 'commitFiles', 'updateRef', 'diff'],
     capabilities: {},
   },
   // Change requests: open, review (bound to a commit), merge.
@@ -32,10 +32,31 @@ export const PORT_SPECS = {
   compute: { stability: 'experimental', methods: ['provision', 'resize', 'health', 'destroy'], capabilities: {} },
 };
 
+/**
+ * Normative error kinds. Callers must treat an unknown kind as 'fatal'.
+ *   not-found, conflict (already exists / wrong state), stale (expected head or revision moved),
+ *   unsupported (capability not claimed), invalid-argument (caller bug), retryable (try again, see retryAfterMs),
+ *   invalid-output (model output failed validation), refused (policy or safety), cancelled (aborted by caller),
+ *   fatal (provider failure, not retryable).
+ * outcome says whether the operation took effect: 'not-applied' | 'applied' | 'unknown'.
+ * Wire form: { name, kind, message, retryAfterMs?, providerCode?, outcome? } (see toJSON).
+ */
+export const ERROR_KINDS = ['not-found', 'conflict', 'stale', 'unsupported', 'invalid-argument', 'retryable', 'invalid-output', 'refused', 'cancelled', 'fatal'];
+
 export class ProviderError extends Error {
-  /** kind: not-found | conflict | stale | unsupported | retryable | invalid-output | refused | fatal */
-  constructor(kind, message) { super(message); this.name = 'ProviderError'; this.kind = kind; }
+  constructor(kind, message, { retryAfterMs, providerCode, outcome = 'not-applied', cause } = {}) {
+    super(message, { cause });
+    this.name = 'ProviderError';
+    this.kind = ERROR_KINDS.includes(kind) ? kind : 'fatal';
+    this.retryAfterMs = retryAfterMs;
+    this.providerCode = providerCode;
+    this.outcome = outcome;
+  }
+  toJSON() { return { name: this.name, kind: this.kind, message: this.message, retryAfterMs: this.retryAfterMs, providerCode: this.providerCode, outcome: this.outcome }; }
 }
+
+/** Duck-typed so errors that crossed a process or package boundary still count. */
+export const isProviderError = (e, kind) => e?.name === 'ProviderError' && ERROR_KINDS.includes(e.kind) && (!kind || e.kind === kind);
 
 /** Throws if impl lacks a port method, or claims a capability without its methods. */
 export function assertShape(port, impl, capabilities = []) {

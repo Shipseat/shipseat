@@ -41,3 +41,28 @@ test('assertShape catches a missing method and a capability without its methods'
   assert.throws(() => assertShape('notifier', {}), /missing method notify/);
   assert.throws(() => assertShape('workTracker', { listItems() {}, getItem() {}, createItem() {}, updateItem() {}, addComment() {} }, ['atomic-claim']), /needs method claim/);
 });
+
+test('unknown fields, bad capabilities, duplicate provides and unsafe entries are rejected', () => {
+  const m = (patch) => validatePluginManifest({ ...good, ...patch }).join('|');
+  assert.match(m({ surprise: 1 }), /unknown field surprise/);
+  assert.equal(m({ extensions: { anything: 1 } }), '');
+  assert.match(m({ provides: [{ port: 'notifier', name: 'a', capabilities: ['nope'] }] }), /no capability nope/);
+  assert.match(m({ provides: [{ port: 'notifier', name: 'a', capabilities: ['threads', 'threads'] }] }), /duplicates/);
+  assert.match(m({ provides: [{ port: 'notifier', name: 'a' }, { port: 'notifier', name: 'a' }] }), /duplicates notifier:a/);
+  assert.match(m({ platforms: [] }), /platforms/);
+  assert.match(m({ platforms: ['linux', 'linux'] }), /platforms/);
+  for (const entry of ['\\\\server\\share\\x.mjs', 'a\\b.mjs', '//x/y.mjs', 'a/../b.mjs', 'a//b.mjs', 'x\0.mjs']) {
+    assert.match(m({ commands: { go: { entry } } }), /entry/, entry);
+  }
+  assert.equal(m({ commands: { go: { entry: 'foo..bar.mjs' } } }), '', 'dots inside a name are fine');
+  assert.equal(m({ version: '1.2.3+build.5' }), '');
+  assert.match(m({ version: '01.2.3' }), /semver/);
+});
+
+test('config: repo is an identifier not a path, plugins required, selectors validated', () => {
+  const c = { protocol: 1, org: 'o', repo: 'r', logDir: 'logs', plugins: ['p'] };
+  for (const repo of ['../x', 'a/b', 'a\\b', '', 'x'.repeat(65)]) assert.match(validateConfig({ ...c, repo }).join(), /repo/);
+  assert.match(validateConfig({ ...c, plugins: [] }).join(), /plugins/);
+  assert.match(validateConfig({ ...c, providers: { llm: { plugin: '', name: 'x' } } }).join(), /needs plugin and name/);
+  assert.match(validateConfig({ ...c, nope: 1 }).join(), /unknown field nope/);
+});

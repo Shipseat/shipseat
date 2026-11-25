@@ -16,7 +16,7 @@ export async function walk({ log, providers }) {
 
   const branch = `work/${item.id}`;
   await scm.createBranch(branch, 'main');
-  await scm.commitFiles(branch, { 'example.txt': 'hello' }, 'add example');
+  await scm.commitFiles(branch, [{ op: 'upsert', path: 'example.txt', content: 'hello' }], 'add example');
 
   const change = await log.action('change.open', () => review.openChange({ head: branch, base: 'main', title: item.title }));
   await review.submitReview(change.id, { sha: change.headSha, verdict: 'approve', reviewer: 'reviewer-1' });

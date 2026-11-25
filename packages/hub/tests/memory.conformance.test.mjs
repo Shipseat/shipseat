@@ -8,9 +8,9 @@ defineConformance('sourceControl', () => ({ impl: new MemorySourceControl(), bas
 defineConformance('changeReview', async () => {
   const sc = new MemorySourceControl();
   await sc.createBranch('work', 'main');
-  await sc.commitFiles('work', { 'a.txt': '1' }, 'first');
+  await sc.commitFiles('work', [{ op: 'upsert', path: 'a.txt', content: '1' }], 'first');
   let n = 0;
-  return { impl: new MemoryChangeReview(sc), base: 'main', head: 'work', push: () => sc.commitFiles('work', { 'a.txt': String(++n + 1) }, 'more') };
+  return { impl: new MemoryChangeReview(sc), base: 'main', head: 'work', push: () => sc.commitFiles('work', [{ op: 'upsert', path: 'a.txt', content: String(++n + 1) }], 'more'), baseHead: () => sc.getRef('main') };
 }, { capabilities: ['merge', 'draft'] });
 defineConformance('notifier', () => new MemoryNotifier());
 defineConformance('llm', () => {
