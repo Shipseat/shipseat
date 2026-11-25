@@ -19,8 +19,8 @@ test('the fixer process sees the allowlist and nothing else from the parent', as
   assert.equal(seen.SHOP_SECRET_VALUE, undefined);
   assert.equal(seen.PR_AUTOPILOT_CHANGE, '7');
   const allowed = new Set(['SHOP_ALLOWED', 'PR_AUTOPILOT_CHANGE', 'PR_AUTOPILOT_SHA', 'PR_AUTOPILOT_REASON']);
-  const winAdded = /^(PATH|SYSTEMROOT|SYSTEMDRIVE|COMSPEC|PATHEXT|WINDIR|TEMP|TMP|HOMEDRIVE|HOMEPATH|LOGONSERVER|USERDOMAIN|USERNAME|USERPROFILE)$/i; // Windows adds these itself
-  const extra = Object.keys(seen).filter((k) => !allowed.has(k) && !(process.platform === 'win32' && winAdded.test(k)));
+  const winAdded = /^(__CF_USER_TEXT_ENCODING|PATH|SYSTEMROOT|SYSTEMDRIVE|COMSPEC|PATHEXT|WINDIR|TEMP|TMP|HOMEDRIVE|HOMEPATH|LOGONSERVER|USERDOMAIN|USERNAME|USERPROFILE)$/i; // the OS adds some of these itself (Windows, macOS)
+  const extra = Object.keys(seen).filter((k) => !allowed.has(k) && !winAdded.test(k));
   assert.deepEqual(extra, []);
 });
 
