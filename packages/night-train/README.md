@@ -27,19 +27,37 @@ Bounds: one unit per run, three attempts per item, a time window, a quota ceilin
 
 ## Quick start
 
+### Before you start
+
+- Node 22 or newer.
+- Run `npm install` once at the repository root.
+- Commands are shown as `node src/cmd/<name>.mjs ...`, run from the package directory, `packages/night-train`.
+- `shipseat run night-train <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so relative paths such as `examples/providers.mjs` resolve there.
+- Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run night-train example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
+- `node install.mjs` writes `night-train.config.json` into the current directory, only if it is missing. Its own run of the example uses a temporary directory.
+- Terms. A *change* is a pull request or merge request. A *work item* is one entry in your tracker. A *port* is a named interface from `@shipseat/hub` (for example `workTracker`) that your provider implements. *Work states* are `open`, `claimed`, `blocked`, `needs-human` and `delivered`. `needs-human` means a person must look at the item before anything else happens to it.
+
+### Install and run the example
+
 ```
 node install.mjs --dry-run   # lists every change it would make
 node install.mjs             # writes a starter config if none exists, runs the example
 ```
 
-With the Shipseat CLI, from a directory with a `shipseat.config.json`:
+The installer writes `worker.command` empty. Set it before a real run. The installed config also keeps the default window, 22:00 to 06:00 UTC. Outside that window `run` skips: it exits 0 and writes the reason (`night-train.gate`) to the log. To see why a run skipped, use `plan`; it names the gate that blocks.
+
+### Use the example files
+
+From `packages/night-train`:
 
 ```
-shipseat run night-train example
-shipseat run night-train check -- --config night-train.config.json --providers ./providers.mjs
-shipseat run night-train plan -- --config night-train.config.json --providers ./providers.mjs
-shipseat run night-train run -- --config night-train.config.json --providers ./providers.mjs --execute
+node src/main.mjs
+node src/cmd/check.mjs --config examples/night-train.config.json --providers examples/providers.mjs
+node src/cmd/plan.mjs  --config examples/night-train.config.json --providers examples/providers.mjs
+node src/cmd/run.mjs   --config examples/night-train.config.json --providers examples/providers.mjs --execute
 ```
+
+With the CLI the same commands are `npx shipseat run night-train example` and `npx shipseat run night-train plan -- --config examples/night-train.config.json --providers examples/providers.mjs`. A directory with `shipseat.config.json` is required for `shipseat run`; the commands run directly with `node` need none.
 
 Commands:
 
@@ -69,7 +87,7 @@ The commands take `--providers <module>`: a file exporting `createProviders({ co
 
 ## Worker contract
 
-The worker is an executable plus a fixed argument array. No shell is used. In `worker.args`, `{task}`, `{report}` and `{workdir}` are replaced with absolute paths. The same paths are in the environment as `NIGHT_TRAIN_TASK` and `NIGHT_TRAIN_REPORT`. The worker runs with the temporary directory as its working directory.
+The worker is an executable plus a fixed argument array. No shell is used. In `worker.args`, `{task}`, `{report}`, `{workdir}` and `{cwd}` (the directory you launched night-train from) are replaced with absolute paths. The same paths are in the environment as `NIGHT_TRAIN_TASK` and `NIGHT_TRAIN_REPORT`. The worker runs with the temporary directory as its working directory.
 
 Task file:
 
@@ -89,17 +107,13 @@ The worker edits files under `constraints.repoDir` and lists them in `filesChang
 
 ## Example
 
-```
-node packages/night-train/src/main.mjs
-```
-
-runs one full loop with in-memory providers (a made-up shop with one order to pack) and a demo worker in a temporary directory, and prints the log lines. The same pieces for the CLI are in `examples/`: `night-train.config.json`, `providers.mjs`, `demo-worker.mjs`.
+From the package directory:
 
 ```
-node src/cmd/run.mjs --config examples/night-train.config.json --providers examples/providers.mjs --execute
+node src/main.mjs
 ```
 
-Run that from the package directory. The example providers are in memory, so every process starts with a fresh order; with real providers a second run finds nothing to do and says so.
+This runs one full loop with in-memory providers (a made-up shop with one order to pack) and a demo worker in a temporary directory, and prints the log lines. The same pieces for the commands are in `examples/`: `night-train.config.json`, `providers.mjs`, `demo-worker.mjs`. The `run` line in the quick start uses them, from the package directory. The example providers are in memory, so every process starts with a fresh order; with real providers a second run finds nothing to do and says so.
 
 ## Configuration
 
@@ -126,7 +140,7 @@ Run that from the package directory. The example providers are in memory, so eve
 | `lockStaleSeconds` | `14400` | A lock older than this is replaced (and logged). |
 | `stopFile` | `".night-train/STOP"` | If this file exists, runs skip. Create it to stop everything. |
 | `labels.change` | `["night-train"]` | Labels put on the opened change. |
-| `states.delivered`, `states.needsHuman` | `"delivered"`, `"needs-human"` | Tracker states used (must be valid work states). |
+| `states.delivered`, `states.needsHuman` | `"delivered"`, `"needs-human"` | Tracker states used. Each must be one of the work states: `open`, `claimed`, `blocked`, `needs-human`, `delivered`. |
 | `changeLinkTemplate` | `"change {changeId} on branch {branch}"` | Text of the link comment on the item. |
 | `statusKey` | `"night-train"` | Prefix of keys in the status store. |
 | `notifyChannel` | `"night-train"` | Channel for notifications. |

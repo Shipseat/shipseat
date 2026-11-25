@@ -2,7 +2,7 @@
 
 Decides how many CI runners should exist, and asks a compute provider to add or remove them, within hard limits.
 
-> Status: `reference`. It creates machines only through the `compute` port, which is **experimental** (see `docs/compatibility.md`). Only the in-memory provider ships, so nothing here creates a real machine until you write or install a real `compute` provider as a separate package. Expect the port to change.
+> Status: `reference`. It creates machines only through the `compute` port, which is **experimental** (see `docs/compatibility.md` at the repository root). Only the in-memory provider ships, so nothing here creates a real machine until you write or install a real `compute` provider as a separate package. Expect the port to change.
 
 > Warning: do not attach self-hosted runners to a public repository. Anyone who can open a pull request can run code on those machines. Securing the runner image and its network is your job, not this package's.
 
@@ -22,23 +22,41 @@ A fixed runner fleet is either idle and costly or too small and slow. Scaling it
 
 ## Quick start
 
+### Before you start
+
+- Node 22 or newer.
+- Run `npm install` once at the repository root.
+- Commands are shown as `node src/cmd/<name>.mjs ...`, run from the package directory, `packages/runner-pool`.
+- `shipseat run runner-pool <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so relative paths such as `examples/runner-pool.config.json` resolve there.
+- Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run runner-pool example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
+- `node install.mjs` writes `runner-pool.config.json` into the current directory, only if it is missing. Its own run of the example uses in-memory providers.
+- Terms. A *runner* is one machine that runs CI jobs. *compute* is the port (a named interface from `@shipseat/hub`) that creates and destroys machines. *statusStore* is the port that keeps the pool's state document. *notifier* is the port that sends a message. A runner is *pending* when the pool created it but the CI system does not list it yet. Saved state is *stale* when another applier changed it after you read it; the write is then refused. A runner is *unhealthy* when it is registered but not usable (offline or failing its health check).
+
+### Install and run the example
+
 ```
 node install.mjs --dry-run   # lists every change it would make
 node install.mjs             # writes a starter runner-pool.config.json if missing, runs the example
 ```
 
-Command line, from this package folder, with the bundled example files:
+### Use the example files
+
+From `packages/runner-pool`:
 
 ```
-shipseat run runner-pool check -- --config examples/runner-pool.config.json
-shipseat run runner-pool plan  -- --config examples/runner-pool.config.json --demand-file examples/demand-busy.json
-shipseat run runner-pool apply -- --config examples/runner-pool.config.json --demand-file examples/demand-busy.json --providers examples/providers.mjs
-shipseat run runner-pool apply -- --config examples/runner-pool.config.json --demand-file examples/demand-busy.json --providers examples/providers.mjs --execute
-shipseat run runner-pool status -- --config examples/runner-pool.config.json --providers examples/providers.mjs
-shipseat run runner-pool drain shop-runner-0-0 -- --config examples/runner-pool.config.json --providers examples/providers.mjs --execute
+node src/cmd/check.mjs  --config examples/runner-pool.config.json
+node src/cmd/plan.mjs   --config examples/runner-pool.config.json --demand-file examples/demand-busy.json
+node src/cmd/apply.mjs  --config examples/runner-pool.config.json --demand-file examples/demand-busy.json --providers examples/providers.mjs
+node src/cmd/apply.mjs  --config examples/runner-pool.config.json --demand-file examples/demand-busy.json --providers examples/providers.mjs --execute
+node src/cmd/status.mjs --config examples/runner-pool.config.json --providers examples/providers.mjs
+node src/cmd/drain.mjs  shop-runner-0-0 --config examples/runner-pool.config.json --providers examples/providers.mjs --execute
 ```
 
-The example providers keep pool state in `runner-pool-state.json` (change it with `RUNNER_POOL_STATE`) and create machines in memory only. Run the `apply --execute` line twice: the second run says `nothing to change`.
+With the CLI, each line is `npx shipseat run runner-pool <command> -- <the same arguments>`.
+
+The example providers keep pool state in `runner-pool-state.json` in the working directory (change it with `RUNNER_POOL_STATE`). The machines exist in memory only, so no real machine is created.
+
+Run the `apply --execute` line twice. The second run says `nothing to change`. That is because of the scale-up cooldown (`scaleUpCooldownSeconds`, 60 seconds in the example config), not because the pool is full: the first run recorded a scale-up and the second run is inside the cooldown. The plan shows the reason `scale-up-cooldown`. Run it again after the cooldown, or delete `runner-pool-state.json`, to see a different result.
 
 | Command | What it does |
 |---|---|
@@ -136,7 +154,11 @@ Spend guard: the pool tracks cost for the current UTC day (`costPerRunnerHour` t
 | `registrationTimeoutSeconds` | `600` | How long a created runner may stay unlisted before it counts as unhealthy. |
 | `notifyChannel` | `runner-pool` | Channel passed to the `notifier` for the spend-cap message. |
 
-The last three rows go beyond the basic list because the behaviour needs them and nothing should be hard-wired.
+The example providers module also reads one environment variable:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RUNNER_POOL_STATE` | `runner-pool-state.json` | File where `examples/providers.mjs` keeps the pool state. Not a config key. |
 
 ## How it fits
 

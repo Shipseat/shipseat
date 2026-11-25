@@ -11,4 +11,4 @@
   - Scene file broken: `run` and `validate` stop before anything is sent and name the file and problem.
   - Process killed mid-run (CI cancel): cleanup steps do not run, so test data may be left behind. Give test data a recognisable name (`{{runId}}`) so a periodic sweep can remove it, and run against a resettable environment.
   - A scene fails only sometimes: use `retries` to surface it as `flaky` rather than hiding it, and `failOnFlaky` to make it fail once you want it fixed.
-- **Platforms:** plain Node 22 code, tested on Linux, macOS and Windows. No Docker, no shell, no native dependencies.
+- **Platforms:** plain Node 22 or newer code, tested on Linux, macOS and Windows. No Docker, no shell, no native dependencies.

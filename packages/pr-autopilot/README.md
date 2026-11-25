@@ -26,32 +26,52 @@ The fixer is a command you configure: an executable, fixed arguments, a timeout 
 
 ## Quick start
 
+### Before you start
+
+- Node 22 or newer.
+- Run `npm install` once at the repository root.
+- Commands are shown as `node src/cmd/<name>.mjs ...`, run from the package directory, `packages/pr-autopilot`.
+- `shipseat run pr-autopilot <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so relative paths such as `examples/providers.mjs` resolve there.
+- Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run pr-autopilot example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
+- `node install.mjs` writes `pr-autopilot.config.json` into the current directory, only if it is missing. Its own run of the example uses in-memory providers.
+- Terms. A *change* is a pull request or merge request. The *head sha* is the id of the newest commit on the change; a review counts only for the head sha it was given on. A *port* is a named interface from `@shipseat/hub` (for example `changeReview`) that your provider implements. The *observer* is a small object you supply that reports each change's check status and changed files, because the change port has no call for them. The *fixer* is a command you configure that tries to repair a change whose checks fail. `needs-human` is a label and a phase: the loop has stopped and a person must act.
+
+### Install and run the example
+
 ```
 node install.mjs --dry-run   # lists every change it would make
 node install.mjs             # writes a starter config (autoMerge off) and runs the example
 ```
 
-Dry run is the default for `step`. Nothing changes until you add `--execute`.
+Dry run is the default for `step` and `watch`. Nothing changes until you add `--execute`.
 
 ## Example
 
 The bundled example uses in-memory providers, so it runs with no network or accounts:
 
 ```
-shipseat run pr-autopilot example
-node packages/pr-autopilot/src/main.mjs
+node src/main.mjs
 ```
+
+The CLI form is `npx shipseat run pr-autopilot example`.
 
 It walks one change through a failing check, the fixer, a review request and an approval twice: with `autoMerge` off (ends at `ready-to-merge`, not merged) and on (merged).
 
-To try the commands, use the example providers module. It seeds change `1` with failing checks. State lives in memory, so each command starts fresh:
+To try the commands, use the example providers module. It seeds change `1` with failing checks. State lives in memory, so each command starts fresh. All of these run from `packages/pr-autopilot`:
 
 ```
-cd packages/pr-autopilot
-shipseat run pr-autopilot check -- --config examples/pr-autopilot.config.json
-shipseat run pr-autopilot step -- 1 --providers examples/providers.mjs --config examples/pr-autopilot.config.json
-shipseat run pr-autopilot explain -- 1 --providers examples/providers.mjs --config examples/pr-autopilot.config.json
+node src/cmd/check.mjs   --config examples/pr-autopilot.config.json
+node src/cmd/step.mjs 1  --providers examples/providers.mjs --config examples/pr-autopilot.config.json
+node src/cmd/explain.mjs 1 --providers examples/providers.mjs --config examples/pr-autopilot.config.json
+node src/cmd/watch.mjs --once --providers examples/providers.mjs --config examples/pr-autopilot.config.json
+node src/cmd/status.mjs  --providers examples/providers.mjs --config examples/pr-autopilot.config.json
 ```
+
+With the CLI, each line is `npx shipseat run pr-autopilot <command> -- <the same arguments>`.
+
+`watch --once` lists the changes labelled `autopilot` (the `watchLabel`) and runs one step for each. Without `--once` it repeats every `intervalSeconds`.
+
+`status` on fresh state prints `no change has stored state under pr-autopilot/`. That is expected: with the example providers every command starts with empty state, and a dry run stores nothing. With a persistent `statusStore` it lists each change's phase and fix attempts.
 
 ### Commands
 
@@ -73,7 +93,7 @@ All commands take `--config <file>` (default `./pr-autopilot.config.json`, else 
 |---|---|---|
 | `changeReview` | yes | `changeReview` port from `@shipseat/hub`. Add `merge` only if the provider can really merge. |
 | `notifier` | yes | `notifier` port. |
-| `statusStore` | yes | `statusStore` port. Must reject a stale version with a `conflict` error. |
+| `statusStore` | yes | `statusStore` port. Must reject a write with a stale version by throwing a provider error with kind `conflict` or `stale`; the loop accepts either. |
 | `observer` | yes | `{ getSignals(id, change) -> { checks: 'pending'\|'passing'\|'failing', files: string[], mergeable?: boolean, workItemId?: string }, listChanges({ label }) -> id[] }`. The change port has no check status or file list, so this small object supplies them. |
 | `workTracker` | no | `workTracker` port. When present and the observer returns `workItemId`, a give-up adds a comment to that item. |
 
@@ -84,12 +104,12 @@ Unknown keys are rejected. Every error names the key.
 | Setting | Default | Meaning |
 |---|---|---|
 | `autoMerge` | `false` | Merge when every gate passes. Off: the loop ends at `ready-to-merge`. |
-| `maxFixAttempts` | `3` | Failures handled by the fixer before `needs-human`. |
+| `maxFixAttempts` | `3` | Failures handled by the fixer before `needs-human`. Integer from 0 to 20. |
 | `requiredApprovals` | `1` | Distinct approvers needed on the current head. |
 | `authorIdentity` | `author` | Label for the account that wrote the change. Its approvals never count. |
 | `reviewerIdentity` | `reviewer` | Label for the reviewing account. Must differ from the author when `autoMerge` is true. |
 | `mergerIdentity` | `merger` | Label passed to `merge` as `identity`. |
-| `fixer.command` | `null` | Executable to run. `null` means no fixer: a failure goes straight to `needs-human`. |
+| `fixer.command` | `null` | Executable to run. `null` means no fixer: a failure goes straight to `needs-human`. No shell is used, so on Windows give an `.exe` such as `node`, not a `.cmd` or `.bat` file. |
 | `fixer.args` | `[]` | Fixed arguments. Never passed through a shell. |
 | `fixer.timeoutMs` | `600000` | Kill the fixer after this long. Counts as a failed attempt. |
 | `fixer.env` | `["PATH","SystemRoot"]` | The only environment variable names copied to the fixer. |
@@ -103,7 +123,7 @@ Unknown keys are rejected. Every error names the key.
 | `stopFile` | `pr-autopilot.stop` | Kill switch: when this file exists, no action is executed. |
 | `stateKey` | `pr-autopilot` | State is stored under `<stateKey>/<change id>`. |
 | `channel` | `pr-autopilot` | Channel passed to the notifier. |
-| `intervalSeconds` | `60` | Pause between `watch` cycles. |
+| `intervalSeconds` | `60` | Pause between `watch` cycles. Integer from 1 to 86400. |
 
 The fixer also receives `PR_AUTOPILOT_CHANGE`, `PR_AUTOPILOT_SHA` and `PR_AUTOPILOT_REASON`, set by the loop.
 

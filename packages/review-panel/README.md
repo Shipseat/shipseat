@@ -11,8 +11,8 @@ One model reviewer misses things, and one vendor is a single point of failure. T
 ## What it does
 
 - Sends one change (title, description, diff) to every configured reviewer at the same time, with a concurrency cap and a per-reviewer deadline.
-- Redacts secrets and email addresses from the diff, title and description before anything leaves your machine, plus any patterns you add.
-- Accepts only a strict verdict from each reviewer: `approve`, `request-changes` or `comment`, a short summary and a list of findings. Anything else is invalid output; one repair retry is allowed by default.
+- Redacts secrets and email addresses from the diff, title and description before anything leaves your machine, plus any patterns you add. The built-in redaction replaces: email addresses; keys starting `sk-`; GitHub tokens (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_` and `github_pat_`); Slack tokens (`xox...`); npm tokens (`npm_`); AWS access key ids (`AKIA...`); JWTs; `Bearer` and `Basic` credentials; private key blocks; secret query parameters in URLs (`access_token`, `token`, `api_key`, `apikey`, `key`, `secret`, `signature`, `sig`, `password`); and the password in `user:password@host` URLs. Nothing else is recognised.
+- Accepts only a strict verdict from each reviewer: `approve`, `request-changes` or `comment`, a short summary and a list of findings. Anything else is invalid output. A *repair* is a second request to the same reviewer that quotes the validation error and asks for a corrected JSON reply; one repair is allowed by default (`repairAttempts`).
 - Combines the verdicts with one rule: `unanimous`, `majority`, `any-block`, `quorum` or `weighted`. The result is `approve`, `block` or `needs-human`.
 - Fails closed: a reviewer that errors, times out or returns invalid output is `unavailable`, and by default that blocks.
 - Binds the review to the head commit. If the change moved on while the reviewers were working, the review is rejected as stale and nothing is posted.
@@ -27,6 +27,18 @@ Each reviewer's provider receives: the prompt text (from `prompts/review.md` or 
 
 ## Quick start
 
+### Before you start
+
+- Node 22 or newer.
+- Run `npm install` once at the repository root.
+- Commands are shown as `node src/cmd/<name>.mjs ...`, run from the package directory, `packages/review-panel`.
+- `shipseat run review-panel <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so relative paths such as `examples/providers.mjs` resolve there.
+- Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run review-panel example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
+- `node install.mjs` writes `review-panel.config.json` into the current directory, only if it is missing. Its own run of the example uses in-memory providers.
+- Terms. A *change* is a pull request or merge request. The *head sha* is the id of the newest commit on the change; a review is tied to the head sha it was made on. A *port* is a named interface from `@shipseat/hub` (for example `llm`) that your provider implements. A *reviewer* is one model, reached through an `llm` provider. `needs-human` is a decision meaning the panel will not decide and a person must look.
+
+### Install and run the example
+
 ```
 node install.mjs --dry-run   # lists every change it would make
 node install.mjs
@@ -39,18 +51,18 @@ node install.mjs
 Run the bundled example (two scripted in-memory reviewers and an in-memory change store; no network, no accounts):
 
 ```
-shipseat run review-panel example
+node src/main.mjs
 ```
 
-It approves and posts one review, then moves the head commit and shows the same review rejected as stale.
+The CLI form is `npx shipseat run review-panel example`. It approves and posts one review, then moves the head commit and shows the same review rejected as stale.
 
-The same flow with the commands, from `packages/review-panel/examples`:
+The same flow with the commands, from `packages/review-panel`:
 
 ```
-node ../src/cmd/check.mjs  --config review-panel.config.json --providers providers.mjs
-node ../src/cmd/review.mjs --config review-panel.config.json --providers providers.mjs --change change.json --diff-file change.diff
-node ../src/cmd/submit.mjs --config review-panel.config.json --providers providers.mjs --change change.json --diff-file change.diff --dry-run
-node ../src/cmd/rules.mjs
+node src/cmd/check.mjs  --config examples/review-panel.config.json --providers examples/providers.mjs
+node src/cmd/review.mjs --config examples/review-panel.config.json --providers examples/providers.mjs --change examples/change.json --diff-file examples/change.diff
+node src/cmd/submit.mjs --config examples/review-panel.config.json --providers examples/providers.mjs --change examples/change.json --diff-file examples/change.diff --dry-run
+node src/cmd/rules.mjs
 ```
 
 ### Commands
@@ -90,7 +102,21 @@ export async function createProviders({ config, log }) {
 
 Each reviewer's `provider` is a key of `llm`. Read API keys from environment variables inside your clients; never put them in the config. `examples/providers.mjs` is a complete example using the in-memory model from `@shipseat/hub/memory`.
 
-The `llm` port's `complete({ model, system, messages, validate, signal })` receives the strict verdict check as `validate`, and an `AbortSignal` that fires at `timeoutMs`.
+The `llm` port has one method, `complete({ model, system, messages, validate, signal })`. `validate` is the strict verdict check and `signal` is an `AbortSignal` that fires at `timeoutMs`. It returns `{ output, usage }`, where `output` is the verdict object (or a JSON string of it). The panel validates `output` itself, so calling `validate` inside your client is optional.
+
+A minimal client:
+
+```js
+class VendorAClient {
+  async complete({ model, system, messages, signal }) {
+    // Call your vendor with model, system and messages; stop when signal aborts.
+    const text = await callVendorA({ model, system, messages, signal });
+    return { output: text, usage: { inputTokens: null, outputTokens: null } };
+  }
+}
+```
+
+`callVendorA` stands for your own code. The reply must be the verdict JSON: `{ "verdict": "approve", "summary": "...", "findings": [] }`. See `MemoryLlm` in `@shipseat/hub/memory` for a complete in-memory version.
 
 ## Decision rules
 
@@ -128,7 +154,7 @@ A `comment` verdict is a vote that neither approves nor blocks. A diff larger th
 | `timeoutMs` | `120000` | Deadline per reviewer, covering all its attempts. |
 | `concurrency` | `4` | Reviewers running at once. |
 | `blockerOverrides` | `true` | A blocker finding blocks under every rule. |
-| `promptFile` | `null` | Path to your own prompt template; default is the bundled `prompts/review.md`. Must contain `{{diff}}` and `{{boundary}}`. Other placeholders: `{{role}}`, `{{changeId}}`, `{{headSha}}`, `{{title}}`, `{{body}}`. |
+| `promptFile` | `null` | Path to your own prompt template; default is the bundled `prompts/review.md`. Must contain `{{diff}}` and `{{boundary}}`. `{{boundary}}` becomes a random marker, new for every prompt, that cannot occur in the diff. Put it on lines before and after `{{diff}}` (the bundled prompt uses `BEGIN` and `END` lines) so the model can tell the diff text, which is data, from your instructions. Other placeholders: `{{role}}`, `{{changeId}}`, `{{headSha}}`, `{{title}}`, `{{body}}`. |
 | `extraRedactPatterns` | `[]` | Regular expression sources (applied globally) replaced with `[redacted]` before sending, in addition to the built-in secret and email redaction. |
 | `identity` | `"review-panel"` | Label of the account the review is posted as. |
 

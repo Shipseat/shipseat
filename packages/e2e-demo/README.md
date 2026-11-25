@@ -21,40 +21,58 @@ There is no browser in this package. A scene drives the target through a **drive
 
 ## Quick start
 
+### Before you start
+
+- Node 22 or newer.
+- Run `npm install` once at the repository root.
+- Commands are shown as `node src/bin/<name>.mjs ...`. The path is relative to the package directory, `packages/e2e-demo`. The commands read `e2e-demo.config.json` from the current directory unless you pass `--config`.
+- `shipseat run e2e-demo <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so give your own files as absolute paths.
+- Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run e2e-demo example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
+- `node install.mjs` writes its files into the current directory (see "Upgrade and uninstall"). Its own run of the example uses a temporary directory.
+- Port: a TCP port a server listens on. The shop example listens on port 3000 unless `PORT` is set.
+
+### Install and run the example
+
 ```
 node install.mjs --dry-run   # lists every change it would make
 node install.mjs             # writes the starter files into the current directory, runs the example
 ```
 
-Or step by step, in a project directory:
+### Step by step
+
+From `packages/e2e-demo`, with a project directory of your own:
 
 ```
-node packages/e2e-demo/src/bin/init.mjs        # config, one sample scene, coverage.json (existing files are kept)
-node packages/e2e-demo/src/bin/validate.mjs    # check scenes and feature ids, runs nothing
-node packages/e2e-demo/src/bin/run.mjs         # run the scenes
-node packages/e2e-demo/src/bin/coverage.mjs    # which features have no scene
+node src/bin/init.mjs --dir <project-dir>                          # config, one sample scene, coverage.json (existing files are kept)
+node src/bin/validate.mjs --config <project-dir>/e2e-demo.config.json   # check scenes and feature ids, runs nothing
+node src/bin/run.mjs --config <project-dir>/e2e-demo.config.json         # run the scenes
+node src/bin/coverage.mjs --config <project-dir>/e2e-demo.config.json   # which features have no scene
 ```
 
-Through the CLI: `shipseat run e2e-demo run -- --tag smoke`.
+The starter config sets `tokenEnv` to `SHOP_TOKEN`. The environment variable named by `tokenEnv` must be set before `run`, or every scene fails at setup and names the variable. The starter targets `http://127.0.0.1:3000`, so start a server there first (the shop example below is one).
+
+Through the CLI: `npx shipseat run e2e-demo run -- --config <project-dir>/e2e-demo.config.json --tag smoke`.
 
 ## Example
 
 `examples/shop/` has a tiny `node:http` shop (products are public, orders need a bearer token), five scenes and a coverage map with one feature (`products.detail`) deliberately left uncovered so the report has something to show.
 
-Run everything in one process (starts the shop on a random local port, runs the scenes, prints coverage, stops the shop):
+Run everything in one process from `packages/e2e-demo` (starts the shop on a random local port, runs the scenes, prints coverage, stops the shop):
 
 ```
-node packages/e2e-demo/src/main.mjs
+node src/main.mjs
 ```
 
-Or run the pieces yourself, in two terminals:
+Or run the pieces yourself, in two terminals, both from `packages/e2e-demo`:
 
 ```
-SHOP_TOKEN=<any-value> node packages/e2e-demo/examples/shop/server.mjs
-SHOP_TOKEN=<same-value> node packages/e2e-demo/src/bin/run.mjs --config packages/e2e-demo/examples/shop/e2e-demo.config.json
+SHOP_TOKEN=<any-value> node examples/shop/server.mjs
+SHOP_TOKEN=<same-value> node src/bin/run.mjs --config examples/shop/e2e-demo.config.json
 ```
 
 (On Windows PowerShell set the variable first: `$env:SHOP_TOKEN = '<value>'`.) The shop listens on port 3000 unless `PORT` is set; keep `baseUrl` in the config in step.
+
+Coverage numbers differ between the two sets of files. The starter `coverage.json` that `init` writes lists 3 features and its one sample scene covers 1. The shop example's `coverage.json` lists 6 features and its scenes cover 5.
 
 ### A scene
 
@@ -88,6 +106,8 @@ SHOP_TOKEN=<same-value> node packages/e2e-demo/src/bin/run.mjs --config packages
 
 Scene fields: `id`, `title`, `covers[]`, `tags[]`, `timeoutMs` (whole scene), `retries`, `module` (see below), `steps[]`, `cleanup[]`. Step fields: `id`, `action { name, args }`, `expect[]`, `save { name: path }`, `timeoutMs`. Unknown fields are rejected.
 
+The `http` driver's only action is `request`. Its `args` are `method`, `path`, `query`, `headers`, `body`, `auth` and `redirect`. `redirect` is an `args` field, not a step field: `"redirect": "manual"` returns a 3xx response as it is, so a step can assert on it. Without it, redirects to the same host are followed (at most 5).
+
 - **Paths** address the result: `status`, `body.items[0].id`, `headers.content-type` (header names are lower case). A path that is not in the result fails every op except `exists`, including `notEquals`, so a typo in a path cannot pass silently.
 - **Ops**: `equals`, `notEquals` (deep comparison), `contains` (substring of a string, or element of an array), `matches` (regular expression), `exists` (value `true` or `false`, default `true`), `lt`, `gt` (numbers), `oneOf` (list).
 - **Saved values**: `save` stores a value from the result; later steps use it as `{{name}}`. A string that is only one reference keeps the value's type (a number stays a number). `{{runId}}` is built in: one value per run, handy for unique test data. A reference nothing saved fails the step and names it.
@@ -110,7 +130,7 @@ A driver is an object:
 - The result is whatever your driver returns; scenes address it with paths. For consistency return `{ status, headers, body }` or, for a browser, something like `{ url, title, text }`.
 - `call` must stop when `ctx.signal` aborts (a step or scene timeout). A driver that ignores the signal still gets a timeout failure, but leaks the work.
 - Push every secret value your driver holds onto `ctx.secrets`. Failure output and result files have those values replaced with `[redacted]`.
-- Use it with the API: `runSuite(config, { log, driver: myDriver })` (exported from `src/main.mjs`).
+- Use it from code: `import { loadConfig, runSuite } from '@shipseat/e2e-demo'`, then `runSuite(loadConfig(file), { log, driver: myDriver })`. `log` is a `@shipseat/log` logger. Without `driver`, the `http` driver is used.
 
 ### Keeping scenes independent and rerunnable
 

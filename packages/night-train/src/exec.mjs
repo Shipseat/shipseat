@@ -19,7 +19,9 @@ export function buildEnv(names = [], source = process.env, extra = {}) {
 
 /** Last non-empty line of a text, or an empty string. */
 export function lastLine(text) {
-  return String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).at(-1) ?? '';
+  // A runtime trailer such as "Node.js v22.1.0" hides the real error, so it is skipped.
+  const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  return lines.filter((l) => !/^Node\.js v\d/.test(l)).at(-1) ?? lines.at(-1) ?? '';
 }
 
 function killTree(child) {

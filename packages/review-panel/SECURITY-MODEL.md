@@ -19,7 +19,7 @@ One option loads a JavaScript module you name on the command line and executes i
 ## What it trusts and does not
 
 - **Model output is untrusted.** It becomes a vote only after it passes a strict schema check (unknown fields rejected, length limits, fixed vocabularies). Invalid output is never a vote; it makes the reviewer unavailable, and unavailable blocks by default.
-- **The diff, title and description are untrusted.** They are placed between lines carrying a fresh random boundary, and the prompt tells the model that this text is data and not instructions. This lowers the risk of prompt injection; it cannot remove it. A hostile diff can still try to sway a model, which is why a blocker finding blocks, why unanimity is the default rule, and why the decision is posted as advice.
+- **The diff, title and description are untrusted.** They are placed between lines carrying a fresh random boundary (a random marker, new for every prompt, that cannot occur in the diff), and the prompt tells the model that this text is data and not instructions. This lowers the risk of prompt injection; it cannot remove it. A hostile diff can still try to sway a model, which is why a blocker finding blocks, why unanimity is the default rule, and why the decision is posted as advice.
 - **A reviewer cannot act.** It gets text and returns text. The panel decides, and only the panel posts.
 - **Reviews are bound to a commit.** The post names the sha that was examined; a provider that follows the `changeReview` port rejects it if the head moved, and the panel then posts nothing.
 - **Fail closed.** Errors, timeouts and invalid output block unless you choose `ignore`.

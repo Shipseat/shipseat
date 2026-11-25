@@ -113,7 +113,7 @@ async function runWorker({ config, item, branch, attempt, log, env }) {
     const bad = validateTask(task);
     if (bad.length) throw new AttemptFailure('internal', `task invalid: ${bad.join('; ')}`);
     writeFileSync(taskFile, JSON.stringify(task, null, 2));
-    const fill = (a) => a.replaceAll('{task}', taskFile).replaceAll('{report}', reportFile).replaceAll('{workdir}', workDir);
+    const fill = (a) => a.replaceAll('{task}', taskFile).replaceAll('{report}', reportFile).replaceAll('{workdir}', workDir).replaceAll('{cwd}', process.cwd());
     const res = await log.action('night-train.worker', () => runCommand({
       command: config.worker.command, args: config.worker.args.map(fill), cwd: workDir,
       env: buildEnv(config.worker.env, env, { NIGHT_TRAIN_TASK: taskFile, NIGHT_TRAIN_REPORT: reportFile }), timeoutMs: config.worker.timeoutMs,

@@ -2,6 +2,6 @@
   "windowStart": "",
   "windowEnd": "",
   "repoDir": ".night-train/sandbox",
-  "worker": { "command": "node", "args": ["examples/demo-worker.mjs"], "timeoutMs": 60000 },
+  "worker": { "command": "node", "args": ["{cwd}/examples/demo-worker.mjs"], "timeoutMs": 60000 },
   "verifyCommands": [{ "command": "node", "args": ["--version"] }]
 }
