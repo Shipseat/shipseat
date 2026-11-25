@@ -2,7 +2,7 @@
 
 Decides how many CI runners should exist, and asks a compute provider to add or remove them, within hard limits.
 
-> Status: `reference`. It creates machines only through the `compute` port, which is **experimental** (see `docs/compatibility.md` at the repository root). Only the in-memory provider ships, so nothing here creates a real machine until you write or install a real `compute` provider as a separate package. Expect the port to change.
+> Status: `reference`. It creates machines only through the `compute` port, which is **experimental** (see [`docs/compatibility.md`](../../docs/compatibility.md)). Only the in-memory provider ships, so nothing here creates a real machine until you write or install a real `compute` provider as a separate package. Expect the port to change.
 
 > Warning: do not attach self-hosted runners to a public repository. Anyone who can open a pull request can run code on those machines. Securing the runner image and its network is your job, not this package's.
 
@@ -162,7 +162,7 @@ The example providers module also reads one environment variable:
 
 ## How it fits
 
-Runs under `shipseat run runner-pool <command>`. It requires the `compute` (experimental), `statusStore` and `notifier` ports from `@shipseat/hub`, and logs through `@shipseat/log` (events start with `runner-pool.`). It provides no port. Operating notes: `docs/operations.md`. What it can change and what it trusts: `SECURITY-MODEL.md`.
+Runs under `shipseat run runner-pool <command>`. It requires the `compute` (experimental), `statusStore` and `notifier` ports from `@shipseat/hub`, and logs through `@shipseat/log` (events start with `runner-pool.`). It provides no port. Operating notes: [`docs/operations.md`](docs/operations.md). What it can change and what it trusts: [`SECURITY-MODEL.md`](SECURITY-MODEL.md).
 
 ## Upgrade and uninstall
 

@@ -125,3 +125,8 @@ Shipseat tools log through `@shipseat/log`, and this package follows the same pl
 
 - Upgrade: replace the package. The ledger layout is owned by your engine and is not changed by this package; a new tool version only changes the `toolVersion` recorded on new rows.
 - Uninstall: delete the package. The ledger table in each database stays and can be dropped by hand. The migration files are plain SQL and stay valid.
+
+## More
+
+- [`docs/operations.md`](docs/operations.md)
+- [`SECURITY-MODEL.md`](SECURITY-MODEL.md)

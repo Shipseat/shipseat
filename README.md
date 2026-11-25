@@ -2,7 +2,7 @@
 
 Generic building blocks for running software delivery with agents and automation: plugin contract, swappable providers, and one log format shared by everything.
 
-Status: early. The core (`@shipseat/log`, `@shipseat/hub`) and a runnable reference walk exist. Other packages are added one at a time.
+Status: early (`0.x`). The core (`@shipseat/log`, `@shipseat/hub`), a runnable reference walk and ten reference packages exist. Protocol 1 is still a draft: see [known gaps](docs/known-gaps.md).
 
 ## The problem
 
@@ -32,32 +32,32 @@ Needs Node 22 or newer. No build step. The Node code is written to run on Window
 Words used above and below:
 
 - Plugin manifest: `shipseat-plugin.json`, the file that names a package, its commands and the ports it provides or needs.
-- Protocol number: the integer `protocol` in a manifest, config or log line; it changes only on a breaking change (see `docs/compatibility.md`).
+- Protocol number: the integer `protocol` in a manifest, config or log line; it changes only on a breaking change (see [`docs/compatibility.md`](docs/compatibility.md)).
 - Port: an interface for one kind of provider, such as `notifier` or `workTracker`.
 - Capability: one optional thing a provider says it can do; a provider lists only what it really implements.
 - Conformance suite: shared tests that a provider runs to prove it meets its port.
 
-CLI form: `shipseat run <plugin> <command> [-- args]`. Arguments for the plugin go after `--`.
+CLI form: `shipseat run <plugin> <command> [-- args]`. Arguments for the plugin go after `--`. The plugin runs with a reduced environment: only basic system variables (`PATH`, `HOME`, temp dirs, `LANG`, `TZ`, `NODE_OPTIONS`) and the `SHIPSEAT_*` run variables reach it. To pass another variable, set it with the `SHIPSEAT_PASS_` prefix: `SHIPSEAT_PASS_DB_SAFE_ACCESS_KILL=1` arrives in the plugin as `DB_SAFE_ACCESS_KILL=1`.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `packages/log` | The log contract and logger |
-| `packages/hub` | Plugin contract, ports, in-memory providers, conformance, CLI |
-| `packages/db-deploy` | Versioned, journaled SQL deployment with a ledger in the database |
-| `packages/db-safe-access` | Guarded read-only database queries and a human hand-off workflow |
-| `packages/ci-guardrails` | Rules that lint CI workflow files, and a branch watcher |
-| `packages/observability-stack` | Docker Compose logging stack (Loki, Grafana, oauth2-proxy) and a log shipper |
-| `packages/dev-guards` | Claude Code hooks that block risky git commands and pushes after repeated failures, plus shared MCP config |
-| `packages/e2e-demo` | Asserted end-to-end scenes driven over HTTP, plus a feature coverage map |
-| `packages/night-train` | Bounded unattended loop: claim one item, run a worker, verify, open a change for review |
-| `packages/runner-pool` | Plans and applies CI runner pool size within hard count and spend limits (experimental compute port) |
-| `packages/pr-autopilot` | Bounded fix-and-review loop for a change; auto-merge is off by default |
-| `packages/review-panel` | Several model reviewers combined by a configurable decision rule |
-| `examples/reference` | End-to-end walk with in-memory providers |
-| `templates/package` | Template for a new package (`node scripts/new-package.mjs <name> "<description>"`) |
-| `docs/` | Compatibility policy and design notes |
+| [`packages/log`](packages/log) | The log contract and logger |
+| [`packages/hub`](packages/hub) | Plugin contract, ports, in-memory providers, conformance, CLI |
+| [`packages/db-deploy`](packages/db-deploy) | Versioned, journaled SQL deployment with a ledger in the database |
+| [`packages/db-safe-access`](packages/db-safe-access) | Guarded read-only database queries and a human hand-off workflow |
+| [`packages/ci-guardrails`](packages/ci-guardrails) | Rules that lint CI workflow files, and a branch watcher |
+| [`packages/observability-stack`](packages/observability-stack) | Docker Compose logging stack (Loki, Grafana, oauth2-proxy) and a log shipper |
+| [`packages/dev-guards`](packages/dev-guards) | Claude Code hooks that block risky git commands and pushes after repeated failures, plus shared MCP config |
+| [`packages/e2e-demo`](packages/e2e-demo) | Asserted end-to-end scenes driven over HTTP, plus a feature coverage map |
+| [`packages/night-train`](packages/night-train) | Bounded unattended loop: claim one item, run a worker, verify, open a change for review |
+| [`packages/runner-pool`](packages/runner-pool) | Plans and applies CI runner pool size within hard count and spend limits (experimental compute port) |
+| [`packages/pr-autopilot`](packages/pr-autopilot) | Bounded fix-and-review loop for a change; auto-merge is off by default |
+| [`packages/review-panel`](packages/review-panel) | Several model reviewers combined by a configurable decision rule |
+| [`examples/reference`](examples/reference) | End-to-end walk with in-memory providers |
+| [`templates/package`](templates/package) | Template for a new package (`node scripts/new-package.mjs <name> "<description>"`) |
+| [`docs/`](docs/) | Compatibility policy and design notes |
 
 ## Writing a provider
 
@@ -76,4 +76,6 @@ Node code is tested in CI on Linux, macOS and Windows. Anything that needs Docke
 
 ## Licence
 
-MIT. See `LICENSE`, `CONTRIBUTING.md`.
+MIT. See [`LICENSE`](LICENSE).
+
+More: [contributing](CONTRIBUTING.md) · [security](SECURITY.md) · [support](SUPPORT.md) · [code of conduct](CODE_OF_CONDUCT.md) · [compatibility policy](docs/compatibility.md) · [known gaps](docs/known-gaps.md) · [reference walk](examples/reference/README.md)

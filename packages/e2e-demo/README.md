@@ -15,7 +15,7 @@ Asserted end-to-end scenes, one rerunnable command to run them, and a coverage m
 - Runs scenes in order or in parallel, with per-step and per-scene timeouts, optional retries (a scene that passes only after a retry is reported as `flaky`), `--bail`, and `cleanup` steps that run even after a failure.
 - Writes a JSON result file and logs a one-line summary. Exit code is non-zero when any scene failed.
 - Keeps a **coverage map**: `coverage.json` declares features, scenes list the feature ids they cover, and `coverage` reports the features with no scene and the scenes that name a feature that does not exist.
-- Never touches a host you did not list. See `SECURITY-MODEL.md`.
+- Never touches a host you did not list. See [`SECURITY-MODEL.md`](SECURITY-MODEL.md).
 
 There is no browser in this package. A scene drives the target through a **driver**. One driver ships, `http` (built on `fetch`). A browser driver is a separate package someone can write against the interface below.
 
@@ -197,3 +197,7 @@ Runs under `shipseat run e2e-demo <command>`. It needs no ports and provides non
 ## Upgrade and uninstall
 
 `install.mjs` and `init` create `e2e-demo.config.json`, `scenes/list-products.scene.json` and `coverage.json` in the current directory, and nothing else; delete them to uninstall. Running `run` also writes the results file (default `e2e-results.json`). Upgrades never rewrite your files; new settings arrive with defaults.
+
+## More
+
+- [`docs/operations.md`](docs/operations.md)

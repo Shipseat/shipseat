@@ -50,4 +50,4 @@ The identities in the config are labels. The loop never reads, stores or logs cr
 
 ## Reporting a problem
 
-Report a security problem with this package privately to the repository maintainers instead of opening a public issue. See `SECURITY.md` at the repository root.
+Report a security problem with this package privately, as described in [`SECURITY.md`](../../SECURITY.md), instead of opening a public issue.

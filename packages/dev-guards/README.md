@@ -116,3 +116,8 @@ node packages/dev-guards/src/cli/uninstall.mjs --hooks guard-push
 ```
 
 `uninstall` removes only hook entries it added. Delete `.dev-guards/` to drop the recorded state. To remove the MCP entries it wrote (the ones marked `_managedBy: "dev-guards"`), rerun `mcp-config` with an empty `mcpServers` list; servers you added yourself are still left alone.
+
+## More
+
+- [`docs/operations.md`](docs/operations.md)
+- [`SECURITY-MODEL.md`](SECURITY-MODEL.md)

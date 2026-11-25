@@ -4,7 +4,7 @@ An independent adversarial review of the contracts produced a long list. The che
 
 ## Ports
 - **Idempotency.** Side-effecting methods (`createItem`, `addComment`, `openChange`, `notify`, `complete`, `provision`) have no `idempotencyKey`. After a timeout a caller cannot know whether retrying duplicates the effect. `ProviderError.outcome` records `unknown` for this case, but nothing consumes it yet.
-- **Claim leases.** `claim` has no expiry or fencing token. A crashed worker leaves an item claimed. The seat package will add leases on top of the port rather than change the port.
+- **Claim leases.** `claim` has no expiry or fencing token. A crashed worker leaves an item claimed. A future package will add leases on top of the port rather than change the port.
 - **Request objects.** Some methods take positional arguments (`getItem(id)`, `resize(name, size)`). Adding options in protocol 2 may break them.
 - **Typed revisions.** `getRef` accepts a branch name or a commit sha without a type tag.
 - **Capability-specific schemas.** `draft`, `threads`, `structured-output`, `streaming` are declared but do not yet change method contracts, and there is no conformance test that an unclaimed feature is refused with `unsupported`.
@@ -21,7 +21,7 @@ An independent adversarial review of the contracts produced a long list. The che
 - The logger writes with synchronous appends and follows symlinks in the log path.
 - `readStatus` reads whole log files without a size limit and trusts their content.
 
-## Wave B notes
+## Package-level gaps
 
 - `changeReview` has no check status, file list, mergeability, change listing or request-review call. `pr-autopilot` takes an extra `observer` object from its providers module for these; a future port revision should absorb them.
 - `sourceControl` has no working-tree call. `night-train` uses an optional `checkWorkingTree()` hook; when it is absent that gate is skipped.

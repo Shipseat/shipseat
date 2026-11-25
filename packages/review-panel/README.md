@@ -23,7 +23,7 @@ Reviewers only judge. They never write code, merge, or act; this package never m
 
 ### What is sent to each vendor
 
-Each reviewer's provider receives: the prompt text (from `prompts/review.md` or your `promptFile`), the change title, the change description and the diff, all after redaction, plus the model name and the reviewer role. Nothing else is sent: no file outside the diff, no config, no environment. Decide per vendor whether that is acceptable for your code, and use `extraRedactPatterns` for anything that must never leave (customer ids, internal hostnames).
+Each reviewer's provider receives: the prompt text (from [`prompts/review.md`](prompts/review.md) or your `promptFile`), the change title, the change description and the diff, all after redaction, plus the model name and the reviewer role. Nothing else is sent: no file outside the diff, no config, no environment. Decide per vendor whether that is acceptable for your code, and use `extraRedactPatterns` for anything that must never leave (customer ids, internal hostnames).
 
 ## Quick start
 
@@ -154,7 +154,7 @@ A `comment` verdict is a vote that neither approves nor blocks. A diff larger th
 | `timeoutMs` | `120000` | Deadline per reviewer, covering all its attempts. |
 | `concurrency` | `4` | Reviewers running at once. |
 | `blockerOverrides` | `true` | A blocker finding blocks under every rule. |
-| `promptFile` | `null` | Path to your own prompt template; default is the bundled `prompts/review.md`. Must contain `{{diff}}` and `{{boundary}}`. `{{boundary}}` becomes a random marker, new for every prompt, that cannot occur in the diff. Put it on lines before and after `{{diff}}` (the bundled prompt uses `BEGIN` and `END` lines) so the model can tell the diff text, which is data, from your instructions. Other placeholders: `{{role}}`, `{{changeId}}`, `{{headSha}}`, `{{title}}`, `{{body}}`. |
+| `promptFile` | `null` | Path to your own prompt template; default is the bundled [`prompts/review.md`](prompts/review.md). Must contain `{{diff}}` and `{{boundary}}`. `{{boundary}}` becomes a random marker, new for every prompt, that cannot occur in the diff. Put it on lines before and after `{{diff}}` (the bundled prompt uses `BEGIN` and `END` lines) so the model can tell the diff text, which is data, from your instructions. Other placeholders: `{{role}}`, `{{changeId}}`, `{{headSha}}`, `{{title}}`, `{{body}}`. |
 | `extraRedactPatterns` | `[]` | Regular expression sources (applied globally) replaced with `[redacted]` before sending, in addition to the built-in secret and email redaction. |
 | `identity` | `"review-panel"` | Label of the account the review is posted as. |
 
@@ -165,3 +165,8 @@ Runs under `shipseat run review-panel <command>`. Needs the `llm` and `changeRev
 ## Upgrade and uninstall
 
 `install.mjs` creates one file: `review-panel.config.json` in the directory you run it from, and only if it is missing. Rerunning it changes nothing and says so. To uninstall, delete that file and the package folder. Nothing else is written outside the logs directory you configure for Shipseat.
+
+## More
+
+- [`docs/operations.md`](docs/operations.md)
+- [`SECURITY-MODEL.md`](SECURITY-MODEL.md)

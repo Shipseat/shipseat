@@ -6,7 +6,8 @@
   "workspaces": ["packages/*"],
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test \"packages/*/tests/**/*.test.mjs\" \"examples/*/tests/**/*.test.mjs\"",
-    "scan:secrets": "node scripts/secret-scan.mjs"
+    "test": "node --test \"packages/*/tests/**/*.test.mjs\" \"examples/*/tests/**/*.test.mjs\" \"scripts/tests/*.test.mjs\"",
+    "scan:secrets": "node scripts/secret-scan.mjs",
+    "docs:check": "node scripts/docs-graph.mjs"
   }
 }
