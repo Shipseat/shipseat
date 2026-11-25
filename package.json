@@ -5,5 +5,8 @@
   "license": "MIT",
   "workspaces": ["packages/*"],
   "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test \"packages/*/tests/**/*.test.mjs\" \"examples/*/tests/**/*.test.mjs\"" }
+  "scripts": {
+    "test": "node --test \"packages/*/tests/**/*.test.mjs\" \"examples/*/tests/**/*.test.mjs\"",
+    "scan:secrets": "node scripts/secret-scan.mjs"
+  }
 }

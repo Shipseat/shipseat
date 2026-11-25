@@ -14,9 +14,22 @@ Thanks for helping. The rules are the same for every package in this repo.
 
 ## Development
 
+You need Node 22 or newer and [gitleaks](https://github.com/gitleaks/gitleaks) 8.30 or newer:
+
+| OS | Install gitleaks |
+|---|---|
+| Windows | `winget install gitleaks.gitleaks` |
+| macOS | `brew install gitleaks` |
+| Linux | `brew install gitleaks`, or a release binary from the gitleaks releases page |
+
+Then:
+
 ```
 npm install
 npm test
+npm run scan:secrets
 ```
 
-Node 22 or newer. No build step. No shell scripts: use Node APIs for paths, processes and files so it runs on every platform.
+`npm run scan:secrets` checks every commit and the working tree for secrets. Run it before you push. CI runs the same scan on every pull request, and a finding fails the build. A fake credential in a test must not look real: build it at runtime instead of writing it as a literal.
+
+No build step. No shell scripts: use Node APIs for paths, processes and files so it runs on every platform.
