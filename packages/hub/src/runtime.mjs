@@ -7,8 +7,17 @@ import { validateLine } from '@shipseat/log';
 export const CONFIG_FILE = 'shipseat.config.json';
 export const MANIFEST_FILE = 'shipseat-plugin.json';
 
-export function loadConfig(path = CONFIG_FILE) {
-  const file = resolve(path);
+/** Nearest shipseat.config.json in cwd or a parent folder; cwd/shipseat.config.json when none exists (so the error names it). */
+export function findConfig(cwd = process.cwd()) {
+  for (let dir = resolve(cwd); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, CONFIG_FILE))) return join(dir, CONFIG_FILE);
+    if (dirname(dir) === dir) return resolve(cwd, CONFIG_FILE);
+  }
+}
+
+/** `path` given: that file, relative to cwd. Not given: the nearest shipseat.config.json at or above cwd. */
+export function loadConfig(path, cwd = process.cwd()) {
+  const file = path ? resolve(cwd, path) : findConfig(cwd);
   let raw;
   try { raw = JSON.parse(readFileSync(file, 'utf8')); } catch (err) { throw new Error(`cannot read ${file}: ${err.message}`); }
   const errors = validateConfig(raw);

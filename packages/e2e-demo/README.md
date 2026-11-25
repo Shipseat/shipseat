@@ -26,16 +26,18 @@ There is no browser in this package. A scene drives the target through a **drive
 - Node 22 or newer.
 - Run `npm install` once at the repository root.
 - Commands are shown as `node src/bin/<name>.mjs ...`. The path is relative to the package directory, `packages/e2e-demo`. The commands read `e2e-demo.config.json` from the current directory unless you pass `--config`.
-- `shipseat run e2e-demo <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so give your own files as absolute paths.
+- `shipseat run e2e-demo <command> -- <args>` runs the same commands, in the folder you start it from, so relative paths mean the same as with `node`. After the root `npm install`, `npx shipseat` works anywhere inside the repository: it uses the nearest `shipseat.config.json`, which is the one at the repository root unless you add your own (see the root `README.md`).
 - Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run e2e-demo example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
 - `node install.mjs` writes its files into the current directory (see "Upgrade and uninstall"). Its own run of the example uses a temporary directory.
 - Port: a TCP port a server listens on. The shop example listens on port 3000 unless `PORT` is set.
 
 ### Install and run the example
 
+Run from the repository root, or from any folder where you want the starter config, with the path to this package: `install.mjs` writes into the current folder.
+
 ```
-node install.mjs --dry-run   # lists every change it would make
-node install.mjs             # writes the starter files into the current directory, runs the example
+node packages/e2e-demo/install.mjs --dry-run   # lists every change it would make
+node packages/e2e-demo/install.mjs             # writes the starter files into the current directory, runs the example
 ```
 
 ### Step by step

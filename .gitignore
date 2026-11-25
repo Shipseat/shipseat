@@ -1,5 +1,6 @@
 node_modules/
 out/
 *.log
+logs/
 .env
 .claude/settings.local.json

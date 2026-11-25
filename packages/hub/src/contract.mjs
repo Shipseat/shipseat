@@ -13,8 +13,10 @@ const NAME = /^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 const IDENT = /^[A-Za-z0-9._:@-]{1,64}$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
 const PLATFORMS = ['win32', 'darwin', 'linux'];
-const MANIFEST_KEYS = ['protocol', 'name', 'version', 'role', 'description', 'platforms', 'commands', 'provides', 'requires', 'extensions'];
-const CONFIG_KEYS = ['protocol', 'org', 'repo', 'logDir', 'plugins', 'providers', 'extensions'];
+const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
+const MANIFEST_KEYS = ['protocol', 'name', 'version', 'role', 'description', 'platforms', 'commands', 'provides', 'requires', 'env', 'extensions'];
+const CONFIG_KEYS = ['protocol', 'org', 'repo', 'logDir', 'plugins', 'providers', 'env', 'extensions'];
+const isEnvList = (v) => Array.isArray(v) && v.every((n) => typeof n === 'string' && ENV_NAME.test(n) && !n.startsWith('SHIPSEAT_'));
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const unknownKeys = (o, allowed) => Object.keys(o).filter((k) => !allowed.includes(k)).map((k) => `unknown field ${k} (put private data under "extensions")`);
@@ -48,6 +50,7 @@ export function validatePluginManifest(m) {
     const ok = Array.isArray(m.platforms) && m.platforms.length > 0 && m.platforms.every((p) => PLATFORMS.includes(p)) && new Set(m.platforms).size === m.platforms.length;
     if (!ok) e.push('platforms must be a non-empty unique list of win32, darwin, linux');
   }
+  if (m.env !== undefined && !isEnvList(m.env)) e.push('env must be a list of environment variable names (not SHIPSEAT_*)');
   if (!isObj(m.commands) || !Object.keys(m.commands).length) e.push('commands must be a non-empty object');
   else {
     for (const [k, c] of Object.entries(m.commands)) {
@@ -83,6 +86,13 @@ export function validateConfig(c) {
   if (!IDENT.test(c.repo ?? '')) e.push('repo must be 1-64 chars: letters, digits, . _ : @ - (it is the log "repo" field, never a path)');
   if (typeof c.logDir !== 'string' || !c.logDir) e.push('logDir required');
   if (!Array.isArray(c.plugins) || !c.plugins.length || !c.plugins.every((p) => typeof p === 'string' && p)) e.push('plugins must be a non-empty array of directory paths');
+  if (c.env !== undefined) {
+    if (!isObj(c.env)) e.push('env must be an object: plugin name to a list of environment variable names');
+    else for (const [plugin, names] of Object.entries(c.env)) {
+      if (!NAME.test(plugin)) e.push(`env.${plugin}: not a plugin name`);
+      if (!isEnvList(names)) e.push(`env.${plugin} must be a list of environment variable names (not SHIPSEAT_*)`);
+    }
+  }
   if (c.providers !== undefined) {
     if (!isObj(c.providers)) e.push('providers must be an object');
     else for (const [port, sel] of Object.entries(c.providers)) {

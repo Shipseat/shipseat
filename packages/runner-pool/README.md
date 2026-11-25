@@ -27,16 +27,18 @@ A fixed runner fleet is either idle and costly or too small and slow. Scaling it
 - Node 22 or newer.
 - Run `npm install` once at the repository root.
 - Commands are shown as `node src/cmd/<name>.mjs ...`, run from the package directory, `packages/runner-pool`.
-- `shipseat run runner-pool <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so relative paths such as `examples/runner-pool.config.json` resolve there.
+- `shipseat run runner-pool <command> -- <args>` runs the same commands, in the folder you start it from, so relative paths mean the same as with `node`. After the root `npm install`, `npx shipseat` works anywhere inside the repository: it uses the nearest `shipseat.config.json`, which is the one at the repository root unless you add your own (see the root `README.md`).
 - Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run runner-pool example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
 - `node install.mjs` writes `runner-pool.config.json` into the current directory, only if it is missing. Its own run of the example uses in-memory providers.
 - Terms. A *runner* is one machine that runs CI jobs. *compute* is the port (a named interface from `@shipseat/hub`) that creates and destroys machines. *statusStore* is the port that keeps the pool's state document. *notifier* is the port that sends a message. A runner is *pending* when the pool created it but the CI system does not list it yet. Saved state is *stale* when another applier changed it after you read it; the write is then refused. A runner is *unhealthy* when it is registered but not usable (offline or failing its health check).
 
 ### Install and run the example
 
+Run from the repository root, or from any folder where you want the starter config, with the path to this package: `install.mjs` writes into the current folder.
+
 ```
-node install.mjs --dry-run   # lists every change it would make
-node install.mjs             # writes a starter runner-pool.config.json if missing, runs the example
+node packages/runner-pool/install.mjs --dry-run   # lists every change it would make
+node packages/runner-pool/install.mjs             # writes a starter runner-pool.config.json if missing, runs the example
 ```
 
 ### Use the example files

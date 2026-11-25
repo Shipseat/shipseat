@@ -31,16 +31,18 @@ The fixer is a command you configure: an executable, fixed arguments, a timeout 
 - Node 22 or newer.
 - Run `npm install` once at the repository root.
 - Commands are shown as `node src/cmd/<name>.mjs ...`, run from the package directory, `packages/pr-autopilot`.
-- `shipseat run pr-autopilot <command> -- <args>` runs the same commands. After the root install, use `npx shipseat` from a directory that has a `shipseat.config.json` (it needs `protocol`, `org`, `repo`, `logDir` and `plugins`; `examples/reference/shipseat.config.json` at the repository root is a sample). `shipseat` starts the command with the package directory as its working directory, so relative paths such as `examples/providers.mjs` resolve there.
+- `shipseat run pr-autopilot <command> -- <args>` runs the same commands, in the folder you start it from, so relative paths mean the same as with `node`. After the root `npm install`, `npx shipseat` works anywhere inside the repository: it uses the nearest `shipseat.config.json`, which is the one at the repository root unless you add your own (see the root `README.md`).
 - Add `--pretty` to the `shipseat` command for readable output: `npx shipseat --pretty run pr-autopilot example`. Only `shipseat` accepts it. The package commands reject it as an unknown option.
 - `node install.mjs` writes `pr-autopilot.config.json` into the current directory, only if it is missing. Its own run of the example uses in-memory providers.
 - Terms. A *change* is a pull request or merge request. The *head sha* is the id of the newest commit on the change; a review counts only for the head sha it was given on. A *port* is a named interface from `@shipseat/hub` (for example `changeReview`) that your provider implements. The *observer* is a small object you supply that reports each change's check status and changed files, because the change port has no call for them. The *fixer* is a command you configure that tries to repair a change whose checks fail. `needs-human` is a label and a phase: the loop has stopped and a person must act.
 
 ### Install and run the example
 
+Run from the repository root, or from any folder where you want the starter config, with the path to this package: `install.mjs` writes into the current folder.
+
 ```
-node install.mjs --dry-run   # lists every change it would make
-node install.mjs             # writes a starter config (autoMerge off) and runs the example
+node packages/pr-autopilot/install.mjs --dry-run   # lists every change it would make
+node packages/pr-autopilot/install.mjs             # writes a starter config (autoMerge off) and runs the example
 ```
 
 Dry run is the default for `step` and `watch`. Nothing changes until you add `--execute`.

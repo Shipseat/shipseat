@@ -42,7 +42,7 @@ node ../src/commands/snapshot-schema.mjs --config db-safe-access.config.json
 
 The example checks files ship in `examples/checks`: `shop-health.json` (good) and `bad.json` (refused by the guard).
 
-Under the Shipseat CLI (see the root `README.md`; note the `--` before the arguments, which go to the plugin):
+Under the Shipseat CLI (see the root `README.md`; note the `--` before the arguments, which go to the plugin), from the same `examples` folder:
 
 ```
 shipseat run db-safe-access example
@@ -82,7 +82,7 @@ blocking() -> [{ blockerId, blockedId, waitMs, resource }]
 snapshotSchema() -> SchemaSnapshot   // see src/schema.mjs for the shape
 ```
 
-Point `--engine-module` at a module that exports `createEngine(config)` (`config` is the loaded config, including `engineOptions`). The module reads its credentials from environment variables that it documents. Credentials are never in the config file. Check your engine with the conformance suite:
+Point `--engine-module` at a module that exports `createEngine(config)` (`config` is the loaded config, including `engineOptions`). The module reads its credentials from environment variables that it documents. Credentials are never in the config file. Under `shipseat run`, list those variable names in `shipseat.config.json` under `"env": { "db-safe-access": [...] }`, or they do not reach the module. Check your engine with the conformance suite:
 
 ```js
 import { defineReadEngineConformance } from '@shipseat/db-safe-access/conformance';
@@ -103,7 +103,7 @@ defineReadEngineConformance('my-engine', () => createEngine(config), { rowsSql: 
 | `queueTimeoutMs` | `5000` | How long a caller waits for a free slot before failing |
 | `denyKeywords` | `[]` | Words to refuse in addition to the built-in list (`DEFAULT_DENY_KEYWORDS`). Entries with spaces are word sequences, entries ending in `*` are prefixes. The built-ins cannot be removed |
 | `killSwitchFile` | `db-safe-access.kill` | If this file exists, every query is refused |
-| `killSwitchEnv` | `DB_SAFE_ACCESS_KILL` | If this environment variable is `1`, every query is refused. Under `shipseat run`, set it as `SHIPSEAT_PASS_DB_SAFE_ACCESS_KILL=1`: the hub does not pass other variables through |
+| `killSwitchEnv` | `DB_SAFE_ACCESS_KILL` | If this environment variable is `1`, every query is refused. `shipseat run` passes `DB_SAFE_ACCESS_KILL` through (the manifest asks for it). If you pick another name, add it to `"env": { "db-safe-access": ["<name>"] }` in `shipseat.config.json`; until you do, every query under `shipseat run` is refused, because the switch could not reach the package |
 | `logSql` | `false` | Put the SQL text in audit lines (otherwise only its sha256) |
 | `checksDir` | `checks` | Where a bare checks name is looked up |
 | `resultsDir` | `results` | Where results files and the default snapshot are written |
