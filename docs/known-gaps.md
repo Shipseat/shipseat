@@ -20,3 +20,12 @@ An independent adversarial review of the contracts produced a long list. The che
 - Plugins are trusted code. Validation is not sandboxing. There is no signature or integrity check on plugin directories.
 - The logger writes with synchronous appends and follows symlinks in the log path.
 - `readStatus` reads whole log files without a size limit and trusts their content.
+
+## Wave B notes
+
+- `changeReview` has no check status, file list, mergeability, change listing or request-review call. `pr-autopilot` takes an extra `observer` object from its providers module for these; a future port revision should absorb them.
+- `sourceControl` has no working-tree call. `night-train` uses an optional `checkWorkingTree()` hook; when it is absent that gate is skipped.
+- `night-train`: a change opened before a later step fails is not closed automatically.
+- `pr-autopilot`: state is written before actions run, so a crash in between can lose a notification or label.
+- `review-panel`: the single retry under `retry-then-block` is fixed, not configurable.
+- `runner-pool`: depends on the experimental `compute` port; `resize` is not implemented.

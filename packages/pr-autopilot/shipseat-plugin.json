@@ -1,0 +1,56 @@
+{
+  "protocol": 1,
+  "name": "pr-autopilot",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Bounded loop that takes an open change through checks, review and, only if allowed, merge. Safe by default: never merges unless told to",
+  "platforms": [
+    "win32",
+    "darwin",
+    "linux"
+  ],
+  "commands": {
+    "example": {
+      "entry": "src/main.mjs",
+      "description": "Walk one change through fix, review and merge with in-memory providers"
+    },
+    "step": {
+      "entry": "src/cmd/step.mjs",
+      "description": "Observe one change, print the plan; act only with --execute"
+    },
+    "watch": {
+      "entry": "src/cmd/watch.mjs",
+      "description": "Loop over changes with the watch label; --once for a single cycle"
+    },
+    "status": {
+      "entry": "src/cmd/status.mjs",
+      "description": "Print the persisted state of one or all changes"
+    },
+    "explain": {
+      "entry": "src/cmd/explain.mjs",
+      "description": "Say why a change is or is not mergeable"
+    },
+    "check": {
+      "entry": "src/cmd/check.mjs",
+      "description": "Validate config, identities and the kill switch path"
+    }
+  },
+  "provides": [],
+  "requires": [
+    {
+      "port": "changeReview"
+    },
+    {
+      "port": "notifier"
+    },
+    {
+      "port": "statusStore"
+    }
+  ],
+  "extensions": {
+    "optionalPorts": [
+      "workTracker"
+    ],
+    "note": "changeReview needs the merge capability only for auto-merge; without it the loop stops at ready-to-merge. An observer module supplies check status and file lists."
+  }
+}

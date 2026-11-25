@@ -1,0 +1,18 @@
+{
+  "id": "list-products",
+  "title": "The product list is public and has priced items",
+  "covers": ["products.list"],
+  "tags": ["smoke"],
+  "steps": [
+    {
+      "id": "list",
+      "action": { "name": "request", "args": { "method": "GET", "path": "/products", "auth": false } },
+      "expect": [
+        { "path": "status", "op": "equals", "value": 200 },
+        { "path": "headers.content-type", "op": "contains", "value": "json" },
+        { "path": "body.items[0].id", "op": "matches", "value": "^p-[0-9]+$" },
+        { "path": "body.items[0].priceCents", "op": "gt", "value": 0 }
+      ]
+    }
+  ]
+}

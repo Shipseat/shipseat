@@ -1,0 +1,10 @@
+{
+  "name": "@shipseat/runner-pool",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Decides how many CI runners should exist and asks a compute provider to add or remove them, within hard limits",
+  "exports": { ".": "./src/main.mjs" },
+  "dependencies": { "@shipseat/log": "0.1.0", "@shipseat/hub": "0.1.0" },
+  "engines": { "node": ">=22" }
+}

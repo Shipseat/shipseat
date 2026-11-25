@@ -50,6 +50,11 @@ CLI form: `shipseat run <plugin> <command> [-- args]`. Arguments for the plugin 
 | `packages/ci-guardrails` | Rules that lint CI workflow files, and a branch watcher |
 | `packages/observability-stack` | Docker Compose logging stack (Loki, Grafana, oauth2-proxy) and a log shipper |
 | `packages/dev-guards` | Claude Code hooks that block risky git commands and pushes after repeated failures, plus shared MCP config |
+| `packages/e2e-demo` | Asserted end-to-end scenes driven over HTTP, plus a feature coverage map |
+| `packages/night-train` | Bounded unattended loop: claim one item, run a worker, verify, open a change for review |
+| `packages/runner-pool` | Plans and applies CI runner pool size within hard count and spend limits (experimental compute port) |
+| `packages/pr-autopilot` | Bounded fix-and-review loop for a change; auto-merge is off by default |
+| `packages/review-panel` | Several model reviewers combined by a configurable decision rule |
 | `examples/reference` | End-to-end walk with in-memory providers |
 | `templates/package` | Template for a new package (`node scripts/new-package.mjs <name> "<description>"`) |
 | `docs/` | Compatibility policy and design notes |

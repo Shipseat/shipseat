@@ -1,0 +1,10 @@
+{
+  "name": "@shipseat/night-train",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Bounded unattended work loop: claim one item, run a configured worker, deliver a change for human review, record the outcome",
+  "exports": { ".": "./src/main.mjs" },
+  "dependencies": { "@shipseat/log": "0.1.0", "@shipseat/hub": "0.1.0" },
+  "engines": { "node": ">=22" }
+}

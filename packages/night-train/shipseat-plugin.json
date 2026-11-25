@@ -1,0 +1,24 @@
+{
+  "protocol": 1,
+  "name": "night-train",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Bounded unattended work loop: claim one item, run a configured worker, deliver a change for human review, record the outcome",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "example": { "entry": "src/main.mjs", "description": "Run one full loop with in-memory providers and a demo worker" },
+    "plan": { "entry": "src/cmd/plan.mjs", "description": "Show what would run now and which gate blocks it, with no side effects" },
+    "run": { "entry": "src/cmd/run.mjs", "description": "Run one bounded unit of work; dry-run unless --execute is given" },
+    "status": { "entry": "src/cmd/status.mjs", "description": "Show the last run, the lock and the kill switch" },
+    "release": { "entry": "src/cmd/release.mjs", "description": "Give back a stuck claim on an item" },
+    "check": { "entry": "src/cmd/check.mjs", "description": "Check configuration and providers without running" }
+  },
+  "provides": [],
+  "requires": [
+    { "port": "workTracker", "capabilities": ["atomic-claim"] },
+    { "port": "sourceControl" },
+    { "port": "changeReview" },
+    { "port": "notifier" },
+    { "port": "statusStore" }
+  ]
+}

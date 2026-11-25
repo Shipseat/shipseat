@@ -1,0 +1,16 @@
+{
+  "id": "auth-failure",
+  "title": "Orders cannot be created without a token",
+  "covers": ["auth.required"],
+  "tags": ["smoke", "auth"],
+  "steps": [
+    {
+      "id": "no-token",
+      "action": { "name": "request", "args": { "method": "POST", "path": "/orders", "auth": false, "body": { "items": [{ "productId": "p-100", "quantity": 1 }] } } },
+      "expect": [
+        { "path": "status", "op": "equals", "value": 401 },
+        { "path": "body.error", "op": "equals", "value": "unauthorized" }
+      ]
+    }
+  ]
+}

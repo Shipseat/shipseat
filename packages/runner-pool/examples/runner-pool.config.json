@@ -1,0 +1,18 @@
+{
+  "minRunners": 0,
+  "maxRunners": 4,
+  "jobsPerRunner": 2,
+  "scaleUpQueueThreshold": 1,
+  "maxStepUp": 2,
+  "idleSeconds": 300,
+  "scaleUpCooldownSeconds": 60,
+  "scaleDownCooldownSeconds": 120,
+  "maxReplacementsPerHour": 2,
+  "costPerRunnerHour": 1,
+  "maxSpendPerDay": 96,
+  "stateKey": "shop-ci/runner-pool",
+  "stopFile": "shop-ci-runner-pool.stop",
+  "labels": ["shop-ci", "linux"],
+  "machine": { "size": "small", "image": "shop-runner-image" },
+  "namePrefix": "shop-runner"
+}

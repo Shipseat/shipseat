@@ -1,0 +1,10 @@
+{
+  "name": "@shipseat/pr-autopilot",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Bounded loop that takes an open change through checks, review and, only if allowed, merge",
+  "exports": { ".": "./src/main.mjs" },
+  "dependencies": { "@shipseat/log": "0.1.0", "@shipseat/hub": "0.1.0" },
+  "engines": { "node": ">=22" }
+}

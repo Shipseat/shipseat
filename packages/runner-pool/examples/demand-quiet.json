@@ -1,0 +1,9 @@
+{
+  "queued": 0,
+  "running": 1,
+  "idle": 1,
+  "runners": [
+    { "id": "shop-runner-0-1", "state": "busy", "ageSeconds": 4000, "idleSeconds": 0 },
+    { "id": "shop-runner-0-2", "state": "idle", "ageSeconds": 4000, "idleSeconds": 900 }
+  ]
+}

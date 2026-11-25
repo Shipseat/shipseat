@@ -1,0 +1,21 @@
+{
+  "protocol": 1,
+  "name": "review-panel",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Several independent model reviewers look at one change; a configurable rule turns their verdicts into one decision.",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "example": { "entry": "src/main.mjs", "description": "Run the bundled example: two scripted reviewers, one decision, one posted review" },
+    "review": { "entry": "src/cmd/review.mjs", "description": "Run the panel on a diff and a change file and print the decision" },
+    "submit": { "entry": "src/cmd/submit.mjs", "description": "Run the panel, then post the combined review bound to the head sha (--dry-run posts nothing)" },
+    "rules": { "entry": "src/cmd/rules.mjs", "description": "List the decision rules" },
+    "check": { "entry": "src/cmd/check.mjs", "description": "Validate the config and that every reviewer's provider exists" }
+  },
+  "provides": [],
+  "requires": [
+    { "port": "llm" },
+    { "port": "changeReview" },
+    { "port": "sourceControl" }
+  ]
+}

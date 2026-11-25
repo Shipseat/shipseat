@@ -1,0 +1,10 @@
+{
+  "name": "@shipseat/e2e-demo",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Asserted end-to-end scenes, a rerunnable runner and a coverage map",
+  "exports": { ".": "./src/main.mjs" },
+  "dependencies": { "@shipseat/log": "0.1.0" },
+  "engines": { "node": ">=22" }
+}

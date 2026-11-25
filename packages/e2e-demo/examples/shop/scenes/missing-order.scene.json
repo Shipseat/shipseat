@@ -1,0 +1,16 @@
+{
+  "id": "missing-order",
+  "title": "Asking for an order that does not exist gives not found",
+  "covers": ["orders.read"],
+  "tags": ["orders"],
+  "steps": [
+    {
+      "id": "unknown-id",
+      "action": { "name": "request", "args": { "method": "GET", "path": "/orders/o-does-not-exist" } },
+      "expect": [
+        { "path": "status", "op": "equals", "value": 404 },
+        { "path": "body.error", "op": "equals", "value": "not_found" }
+      ]
+    }
+  ]
+}

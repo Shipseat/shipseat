@@ -1,0 +1,22 @@
+{
+  "protocol": 1,
+  "name": "runner-pool",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Decides how many CI runners should exist and asks a compute provider to add or remove them, within hard limits",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "example": { "entry": "src/main.mjs", "description": "Run the bundled scale-up and scale-down scenario with in-memory providers" },
+    "plan": { "entry": "src/cmd/plan.mjs", "description": "Print the scaling plan for the current demand; changes nothing" },
+    "apply": { "entry": "src/cmd/apply.mjs", "description": "Plan and run the plan through the compute port; changes nothing without --execute" },
+    "status": { "entry": "src/cmd/status.mjs", "description": "Show recorded runners, spend today, cooldown times and unconfirmed operations" },
+    "drain": { "entry": "src/cmd/drain.mjs", "description": "Mark one runner as draining and call the drain hook; needs --execute" },
+    "check": { "entry": "src/cmd/check.mjs", "description": "Validate the config and its limits" }
+  },
+  "provides": [],
+  "requires": [
+    { "port": "compute" },
+    { "port": "statusStore" },
+    { "port": "notifier" }
+  ]
+}

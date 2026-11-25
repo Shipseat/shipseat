@@ -1,0 +1,10 @@
+{
+  "features": [
+    { "id": "products.list", "title": "List products", "area": "products" },
+    { "id": "products.detail", "title": "Show one product", "area": "products" },
+    { "id": "orders.create", "title": "Create an order", "area": "orders" },
+    { "id": "orders.read", "title": "Read an order, or get not found", "area": "orders" },
+    { "id": "orders.validate", "title": "Reject an invalid order", "area": "orders" },
+    { "id": "auth.required", "title": "Orders need a token", "area": "auth" }
+  ]
+}

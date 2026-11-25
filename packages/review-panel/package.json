@@ -1,0 +1,10 @@
+{
+  "name": "@shipseat/review-panel",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Several independent model reviewers look at one change; a configurable rule turns their verdicts into one decision.",
+  "exports": { ".": "./src/main.mjs" },
+  "dependencies": { "@shipseat/log": "0.1.0", "@shipseat/hub": "0.1.0" },
+  "engines": { "node": ">=22" }
+}

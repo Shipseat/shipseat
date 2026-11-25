@@ -1,0 +1,25 @@
+{
+  "id": "order-validation-error",
+  "title": "An invalid order is rejected with the reasons",
+  "covers": ["orders.validate"],
+  "tags": ["orders"],
+  "steps": [
+    {
+      "id": "empty-items",
+      "action": { "name": "request", "args": { "method": "POST", "path": "/orders", "body": { "items": [] } } },
+      "expect": [
+        { "path": "status", "op": "equals", "value": 422 },
+        { "path": "body.error", "op": "equals", "value": "validation" },
+        { "path": "body.details[0]", "op": "contains", "value": "items" }
+      ]
+    },
+    {
+      "id": "bad-quantity",
+      "action": { "name": "request", "args": { "method": "POST", "path": "/orders", "body": { "items": [{ "productId": "p-100", "quantity": 0 }] } } },
+      "expect": [
+        { "path": "status", "op": "equals", "value": 422 },
+        { "path": "body.details[0]", "op": "contains", "value": "quantity" }
+      ]
+    }
+  ]
+}

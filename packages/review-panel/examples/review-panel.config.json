@@ -1,0 +1,9 @@
+{
+  "reviewers": [
+    { "id": "alpha", "provider": "alpha", "model": "model-a", "role": "correctness reviewer" },
+    { "id": "beta", "provider": "beta", "model": "model-b", "role": "security reviewer" }
+  ],
+  "rule": "unanimous",
+  "onUnavailable": "block",
+  "identity": "shop-review-panel"
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": 1,
+  "name": "e2e-demo",
+  "version": "0.1.0",
+  "role": "reference",
+  "description": "Asserted end-to-end scenes, a rerunnable runner and a coverage map that lists features no scene covers.",
+  "platforms": ["win32", "darwin", "linux"],
+  "commands": {
+    "init": { "entry": "src/bin/init.mjs", "description": "Write a starter config, sample scene and coverage map; leaves existing files alone" },
+    "list": { "entry": "src/bin/list.mjs", "description": "List the scenes with their tags and the features they cover" },
+    "validate": { "entry": "src/bin/validate.mjs", "description": "Check scene files and feature ids without running anything" },
+    "run": { "entry": "src/bin/run.mjs", "description": "Run scenes (--tag, --scene, --bail, --parallel); exit 1 if any fails" },
+    "coverage": { "entry": "src/bin/coverage.mjs", "description": "Report features without a scene; exit 1 under minCoveragePercent" },
+    "example": { "entry": "src/main.mjs", "description": "Run the bundled shop example against a local server" }
+  },
+  "provides": [],
+  "requires": []
+}

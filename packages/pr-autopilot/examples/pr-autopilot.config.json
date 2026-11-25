@@ -1,0 +1,13 @@
+{
+  "autoMerge": false,
+  "maxFixAttempts": 3,
+  "requiredApprovals": 1,
+  "authorIdentity": "author-bot",
+  "reviewerIdentity": "review-bot",
+  "mergerIdentity": "merge-bot",
+  "fixer": { "command": "node", "args": ["examples/fixer.mjs"], "timeoutMs": 60000, "env": ["PATH", "SystemRoot"] },
+  "mergeBranches": ["main"],
+  "denyPaths": [".github/**", "db/migrations/**"],
+  "stopFile": "pr-autopilot.stop",
+  "stateKey": "pr-autopilot"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "create-order",
+  "title": "An order can be created, read back, and is removed afterwards",
+  "covers": ["orders.create", "orders.read"],
+  "tags": ["orders"],
+  "steps": [
+    {
+      "id": "create",
+      "action": { "name": "request", "args": { "method": "POST", "path": "/orders", "body": { "items": [{ "productId": "p-100", "quantity": 2 }], "note": "run-{{runId}}" } } },
+      "expect": [
+        { "path": "status", "op": "equals", "value": 201 },
+        { "path": "body.status", "op": "equals", "value": "new" },
+        { "path": "body.totalCents", "op": "equals", "value": 900 }
+      ],
+      "save": { "orderId": "body.id" }
+    },
+    {
+      "id": "read-back",
+      "action": { "name": "request", "args": { "method": "GET", "path": "/orders/{{orderId}}" } },
+      "expect": [
+        { "path": "status", "op": "equals", "value": 200 },
+        { "path": "body.id", "op": "equals", "value": "{{orderId}}" },
+        { "path": "body.note", "op": "equals", "value": "run-{{runId}}" },
+        { "path": "body.items[0].quantity", "op": "oneOf", "value": [1, 2, 3] }
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "id": "delete-order",
+      "action": { "name": "request", "args": { "method": "DELETE", "path": "/orders/{{orderId}}" } },
+      "expect": [{ "path": "status", "op": "equals", "value": 204 }]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "baseUrl": "http://127.0.0.1:3000",
+  "allowedHosts": ["127.0.0.1"],
+  "tokenEnv": "SHOP_TOKEN",
+  "scenesDir": "scenes",
+  "coverageFile": "coverage.json",
+  "resultsFile": "out/e2e-results.json"
+}
