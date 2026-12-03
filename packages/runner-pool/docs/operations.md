@@ -1,7 +1,7 @@
 # Operations: runner-pool
 
 - **Resources:** one short-lived Node process per run. A few MB of memory, no disk beyond the log file, CPU for milliseconds. Run `apply --execute` from a scheduler every minute or two; there is no daemon.
-- **Cost:** the package itself is free. The cost is the machines it asks your provider to create. `costPerRunnerHour` and `maxSpendPerDay` are your own units and a guard, not an invoice: compare them with the provider's bill. A cap of `maxRunners * 24 * costPerRunnerHour` never binds; lower it to make the cap bite. `check` warns when the cap can bind before `maxRunners` does.
+- **Cost:** the package itself is free. The cost is the machines it asks your provider to create. `costPerRunnerHour` and `maxSpendPerDay` are your own units and a guard, not a bill: compare them with the provider's bill. A cap of `maxRunners * 24 * costPerRunnerHour` never binds; lower it to make the cap bite. `check` warns when the cap can bind before `maxRunners` does.
 - **Logs:** JSON lines through `@shipseat/log`, events named `runner-pool.*`. A quiet run is about three lines (`plan`, `apply.noop`). A scaling run adds a start and ok line per action. Roughly 1 to 5 KB per run, so 1.5 to 7 MB a day at one run per minute. Retention is up to you; rotate the file in `SHIPSEAT_LOG_DIR`.
 - **Backup and restore:** the only state is one JSON document in your `statusStore` under `stateKey` (recorded runners, last scale times, replacement times, spend today, operation records). Back it up with the store. If it is lost, the pool restarts from what the demand source lists, but it forgets which runners were draining, the replacement count and today's spend, so run `status` and check the provider before the next `apply --execute`.
 - **Failure modes:**

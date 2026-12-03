@@ -23,7 +23,7 @@ test('no direct console output', () => {
   assert.deepEqual(findDirectOutput(join(root, 'examples')), []);
 });
 
-test('no non-ASCII text in the package sources and docs', () => {
+test('package sources and docs are ASCII', () => {
   const files = [];
   const walk = (d) => { for (const n of readdirSync(d, { withFileTypes: true })) { if (n.name === 'node_modules') continue; const p = join(d, n.name); if (n.isDirectory()) walk(p); else files.push(p); } };
   walk(root);

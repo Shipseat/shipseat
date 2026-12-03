@@ -100,7 +100,7 @@ const isProtectedRef = (name, cfg) => isProtected(name, cfg) || isProtected(stri
 
 const RULES = {
   'no-verify': ({ sub, args }) => (hasLong(args, '--no-verify') || hasLong(args, '--no-gpg-sign') || (sub === 'commit' && letters(args).has('n')))
-    ? 'Skipping hooks or signing (--no-verify, --no-gpg-sign) is blocked. Fix what the hook reports instead of bypassing it.' : null,
+    ? 'Skipping hooks or signing (--no-verify, --no-gpg-sign) is blocked. Resolve the hook failure; do not skip it.' : null,
 
   'push-protected': ({ sub, args }, cfg, branch) => {
     if (sub !== 'push') return null;

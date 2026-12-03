@@ -128,7 +128,7 @@ A providers module for `--providers` exports `createProviders({ config, log })` 
 4. The result is cut to `maxRunners` (`max-runners`), then to what `maxSpendPerDay` allows (`spend-cap`).
 5. Scale down only when nothing is queued and nothing was added: drain runners idle longer than `idleSeconds`, longest first, never below `minRunners`, and not inside `scaleDownCooldownSeconds` of the last scale action.
 
-Spend guard: the pool tracks cost for the current UTC day (`costPerRunnerHour` times runner-hours). An action that adds runners is dropped when today's cost so far plus the cost of keeping the resulting fleet up until midnight UTC would exceed `maxSpendPerDay`. The first time this happens in a UTC day it is logged as a warning and sent through the `notifier` port, once per day. Shrinking and replacing are never blocked by the cap. Cost units are your own (money, credits, anything); the cap is a guard, not an invoice.
+Spend guard: the pool tracks cost for the current UTC day (`costPerRunnerHour` times runner-hours). An action that adds runners is dropped when today's cost so far plus the cost of keeping the resulting fleet up until midnight UTC would exceed `maxSpendPerDay`. The first time this happens in a UTC day it is logged as a warning and sent through the `notifier` port, once per day. Shrinking and replacing are never blocked by the cap. Cost units are your own (money, credits, anything); the cap is a guard, not a bill.
 
 ## Configuration
 

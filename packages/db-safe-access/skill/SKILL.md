@@ -9,7 +9,7 @@ You never get database credentials. You never connect to the database. You never
 
 ## Protocol
 
-1. Decide the smallest set of questions you need answered. Prefer counts and aggregates over raw rows. Do not select personal data (names, emails, phone numbers, addresses, anything health or payment related) unless the task truly needs it, and say so in `purpose`.
+1. Decide the smallest set of questions you need answered. Prefer counts and aggregates over raw rows. Do not select personal data (names, emails, phone numbers, addresses, anything payment related) unless the task truly needs it, and say so in `purpose`.
 2. Write `checks/<name>.json`:
 
    ```json
