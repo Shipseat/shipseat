@@ -32,7 +32,7 @@ test('no direct console output', () => {
   assert.deepEqual(findDirectOutput(fileURLToPath(new URL('..', import.meta.url)), { exts: ['.mjs'] }).filter((h) => h.file.endsWith('install.mjs')), []);
 });
 
-test('package files are plain ASCII (no non-English text)', () => {
+test('package files are ASCII', () => {
   const bad = [];
   const walk = (d) => {
     for (const n of readdirSync(d)) {

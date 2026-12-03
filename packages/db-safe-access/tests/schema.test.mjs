@@ -56,12 +56,12 @@ test('diff reports added, removed and changed objects', async () => {
   orders.indexes = orders.indexes.filter((i) => i.name !== 'orders_status');      // removed index
   orders.indexes.push({ name: 'orders_customer', columns: ['customer_id'], unique: false }); // added index
   b.tables = b.tables.filter((t) => t.name !== 'products');                       // removed table
-  b.tables.push({ name: 'invoices', columns: [{ name: 'id', type: 'integer', nullable: false }], primaryKey: ['id'], foreignKeys: [], indexes: [] }); // added table
+  b.tables.push({ name: 'shipments', columns: [{ name: 'id', type: 'integer', nullable: false }], primaryKey: ['id'], foreignKeys: [], indexes: [] }); // added table
   b.tables.find((t) => t.name === 'customers').primaryKey = ['id', 'name'];       // changed key
 
   const d = diffSchema(a, b);
   assert.equal(d.equal, false);
-  assert.ok(d.added.includes('table invoices'));
+  assert.ok(d.added.includes('table shipments'));
   assert.ok(d.added.includes('column orders.note'));
   assert.ok(d.added.includes('index orders.orders_customer'));
   assert.ok(d.removed.includes('table products'));
@@ -73,7 +73,7 @@ test('diff reports added, removed and changed objects', async () => {
   assert.deepEqual(d.changed.find((c) => c.path === 'primaryKey customers').to, ['id', 'name']);
   assert.deepEqual([...d.added], [...d.added].sort());
   const lines = formatDiff(d);
-  assert.ok(lines.includes('+ table invoices'));
+  assert.ok(lines.includes('+ table shipments'));
   assert.ok(lines.includes('- column orders.qty'));
   assert.ok(lines.some((l) => l.startsWith('~ column orders.status: ')));
 });

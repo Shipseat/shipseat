@@ -1,6 +1,6 @@
 # Known gaps (protocol 1 is a draft until a real provider exists)
 
-An independent adversarial review of the contracts produced a long list. The cheap and clearly right items are fixed. These are real, understood, and deliberately deferred until a second implementation shows the right shape. Until then every package is `0.x` and breaking changes are expected.
+A review of the contracts produced a long list. The cheap and clearly right items are fixed. These are real, understood, and deliberately deferred until a second implementation shows the right shape. Until then every package is `0.x` and breaking changes are expected.
 
 ## Ports
 - **Idempotency.** Side-effecting methods (`createItem`, `addComment`, `openChange`, `notify`, `complete`, `provision`) have no `idempotencyKey`. After a timeout a caller cannot know whether retrying duplicates the effect. `ProviderError.outcome` records `unknown` for this case, but nothing consumes it yet.
